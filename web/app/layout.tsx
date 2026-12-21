@@ -8,7 +8,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const bangers = Bangers({ variable: "--font-anime", weight: "400", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
-  title: "Ronaldo, by the numbers · four matches told through data",
+  title: "Ronaldo, by the numbers · his biggest nights told through data",
   description:
     "Scroll-driven data stories of four Cristiano Ronaldo matches, with shot maps, xG timelines and pass networks from a home-made xG model.",
 };
