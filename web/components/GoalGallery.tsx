@@ -7,6 +7,7 @@ import { displayMinute, nameLookup, pct } from "@/lib/format";
 import Pitch from "./Pitch";
 import GoalReplay from "./GoalReplay";
 import GoalVideo from "./GoalVideo";
+import AnimeGoal from "./anime/AnimeGoal";
 import { VIDEOS, videoStart } from "@/content/videos";
 
 /** Every goal in the match, replayed from the event data. Pick one to watch the move. */
@@ -15,8 +16,10 @@ export default function GoalGallery({ data }: { data: MatchData }) {
   const name = useMemo(() => nameLookup(match), [match]);
   const [index, setIndex] = useState(0);
   const [playKey, setPlayKey] = useState(0);
+  const [view, setView] = useState<"anime" | "data">("anime");
   if (!replays.length) return null;
   const replay = replays[index];
+  const shot = data.shots.find((s) => s.id === replay.shot_id);
   const video = VIDEOS[match.slug];
 
   return (
@@ -26,7 +29,7 @@ export default function GoalGallery({ data }: { data: MatchData }) {
       </h2>
       <p className="mt-2 max-w-xl text-white/60">
         Each move redrawn from the event data at real speed: every pass, carry and the shot, with long pauses on the
-        ball shortened.
+        ball shortened. Watch it as an anime scene or as the plain data on the pitch.
       </p>
 
       <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Goals">
@@ -51,7 +54,29 @@ export default function GoalGallery({ data }: { data: MatchData }) {
         ))}
       </div>
 
-      <div className={`mt-4 grid gap-4 ${video ? "md:grid-cols-2" : ""}`}>
+      <div className="mt-4 inline-flex rounded-full border border-white/15 p-1" role="group" aria-label="Replay style">
+        {(["anime", "data"] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={view === v}
+            onClick={() => {
+              setView(v);
+              setPlayKey((k) => k + 1);
+            }}
+            className={`min-h-11 rounded-full px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
+              view === v ? "bg-white text-black" : "text-white/70 hover:text-white"
+            }`}
+          >
+            {v === "anime" ? "Anime replay" : "Data replay"}
+          </button>
+        ))}
+      </div>
+
+      <div className={`mt-4 grid gap-4 ${video && view === "data" ? "md:grid-cols-2" : ""}`}>
+      {view === "anime" ? (
+        <AnimeGoal replay={replay} shot={shot} match={match} playKey={playKey} />
+      ) : (
       <div className="overflow-hidden rounded-2xl border border-white/10 self-start">
         <svg viewBox="-1 -1 122 82" className="block w-full" role="img" aria-label={`Replay of ${name(replay.player)}'s goal`}>
           <Pitch />
@@ -64,6 +89,7 @@ export default function GoalGallery({ data }: { data: MatchData }) {
           />
         </svg>
       </div>
+      )}
       {video && (
         <GoalVideo
           key={replay.shot_id}

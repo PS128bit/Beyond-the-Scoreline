@@ -17,8 +17,10 @@ type Props = {
   match: Match;
   /** change to restart */
   playKey?: number;
-  /** render one frame at this time (seconds) instead of playing; for testing */
+  /** render one frame at this time (seconds) instead of playing (a poster, or for testing) */
   fixedTime?: number;
+  /** start playing from this many seconds in (to skip a long build-up) */
+  startAt?: number;
 };
 
 /** Pseudo-random but stable per frame, so speed lines flicker like hand-drawn frames. */
@@ -63,7 +65,7 @@ function camera(e: Engine, t: number) {
   return { x: cx - w / 2, y: cy - h / 2, w, h };
 }
 
-export default function AnimeReplay({ replay, shot, match, playKey = 0, fixedTime }: Props) {
+export default function AnimeReplay({ replay, shot, match, playKey = 0, fixedTime, startAt = 0 }: Props) {
   const engine = useMemo(() => buildEngine(replay, shot), [replay, shot]);
   const name = useMemo(() => nameLookup(match), [match]);
   const jersey = useMemo(() => {
@@ -71,7 +73,7 @@ export default function AnimeReplay({ replay, shot, match, playKey = 0, fixedTim
     for (const team of Object.values(match.lineups)) for (const p of team) m.set(p.name, p.jersey);
     return m;
   }, [match]);
-  const [now, setNow] = useState(0);
+  const [now, setNow] = useState(startAt);
 
   useEffect(() => {
     if (fixedTime !== undefined) return;
@@ -79,13 +81,13 @@ export default function AnimeReplay({ replay, shot, match, playKey = 0, fixedTim
     let raf = 0, start = 0;
     const tick = (ms: number) => {
       if (!start) start = ms;
-      const t = reduce ? engine.shotEnd + IMPACT + 0.6 : (ms - start) / 1000;
+      const t = reduce ? engine.shotEnd + IMPACT + 0.6 : startAt + (ms - start) / 1000;
       setNow(Math.min(t, engine.total));
       if (t < engine.total && !reduce) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [engine, playKey, fixedTime]);
+  }, [engine, playKey, fixedTime, startAt]);
 
   const t = fixedTime ?? now;
   const ph = engine.phase(t);
