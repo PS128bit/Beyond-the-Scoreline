@@ -39,6 +39,8 @@ MATCHES = [
      "title": "Juventus 1–4 Real Madrid", "competition": "UEFA Champions League 2016/17 · Final"},
     {"slug": "clasico-2012", "competition_id": 11, "season_id": 23, "match_id": 69324, "group": "popular",
      "title": "Barcelona 1–2 Real Madrid", "competition": "La Liga 2011/12"},
+    {"slug": "portugal-morocco-2018", "competition_id": 43, "season_id": 3, "match_id": 7542, "group": "popular",
+     "title": "Portugal 1–0 Morocco", "competition": "FIFA World Cup 2018 · Group B"},
     {"slug": "hungary-portugal-2021", "competition_id": 55, "season_id": 43, "match_id": 3788752, "group": "euro",
      "title": "Hungary 0–3 Portugal", "competition": "UEFA Euro 2020 · Group F"},
     {"slug": "ucl-final-2016", "competition_id": 16, "season_id": 27, "match_id": 18243, "group": "ucl",
