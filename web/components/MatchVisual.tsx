@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import * as d3 from "d3";
 import type { MatchData, Shot } from "@/lib/types";
 import type { Step } from "@/content/stories";
-import { teamColour } from "@/lib/teams";
+import { teamColour, teamInk } from "@/lib/teams";
 import { displayMinute, formatFormation, nameLookup, pct } from "@/lib/format";
 import Pitch, { orient } from "./Pitch";
 import ShotMarker, { radius } from "./ShotMarker";
@@ -209,7 +209,7 @@ export default function MatchVisual({ data, step, time }: Props) {
               setDoneFor(null);
               setPlayKey((k) => k + 1);
             }}
-            className="absolute right-1 bottom-1 min-h-11 rounded-full bg-foreground/10 px-4 text-sm font-semibold backdrop-blur hover:bg-foreground/20 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+            className="absolute right-1 bottom-1 min-h-11 rounded-full bg-black/60 px-4 text-sm font-semibold text-white backdrop-blur hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
           >
             ▶ Replay the move
           </button>
@@ -230,7 +230,7 @@ function TeamChip({ team, square }: { team: string; square?: boolean }) {
     <span className="flex items-center gap-1.5">
       <span
         className={square ? "inline-block h-2.5 w-2.5 rounded-[2px]" : "inline-block h-2.5 w-2.5 rounded-full"}
-        style={{ background: teamColour(team) }}
+        style={{ background: teamInk(team) }}
       />
       {team}
     </span>

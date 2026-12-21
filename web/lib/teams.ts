@@ -19,3 +19,12 @@ export const TEAM_COLOURS: Record<string, string> = {
 };
 
 export const teamColour = (team: string) => TEAM_COLOURS[team] ?? "#A3A3A3";
+
+/**
+ * A team colour for use on the page itself rather than on the dark pitch: in light mode it
+ * is darkened so white and yellow kits stay readable on the ivory background.
+ */
+export const teamInk = (team: string) => {
+  const c = teamColour(team);
+  return `light-dark(color-mix(in oklab, ${c} 55%, #10231a), ${c})`;
+};
