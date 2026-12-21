@@ -1,13 +1,30 @@
 @import "tailwindcss";
 
+/*
+ * Palette: God Emperor Doom. Dark mode is his throne room (obsidian, emerald, gold);
+ * light mode is the white robe (ivory, gold trim, deep emerald ink). The pitch stays
+ * emerald in both, so every chart reads the same either way.
+ */
 :root {
-  --bg: #0b0f0c;
-  --card: #151b17;
-  --pitch: #102018;
-  --pitch-stripe: #12241b;
-  --pitch-line: rgba(255, 255, 255, 0.28);
-  --accent: #fde047;
-  --foreground: #f5f5f4;
+  color-scheme: dark;
+  --bg: #08110d;
+  --card: #102019;
+  --ink: #f3eedf;
+  --accent: #e3b94f;
+  --emerald: #2fae74;
+  --pitch: #0d2a1f;
+  --pitch-stripe: #0f3124;
+  --pitch-line: rgba(243, 238, 223, 0.3);
+  --foreground: var(--ink);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f8f4ea;
+  --card: #fffdf7;
+  --ink: #10231a;
+  --accent: #8a6410;
+  --emerald: #13704a;
 }
 
 @theme inline {
@@ -25,6 +42,11 @@ html {
 
 body {
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
 }
 
 @media (prefers-reduced-motion: reduce) {

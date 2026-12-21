@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { SLUGS, getMatch } from "@/lib/data";
 import { STORIES } from "@/content/stories";
 import { formatDate } from "@/lib/format";
-import { teamColour } from "@/lib/teams";
+import { teamInk } from "@/lib/teams";
 import Story from "@/components/Story";
 import StatTable from "@/components/StatTable";
 import Method from "@/components/Method";
@@ -58,7 +58,7 @@ async function MatchContent({ params }: { params: PageProps<"/match/[slug]">["pa
         <h1 className="mt-4 flex flex-col gap-1 text-5xl font-black leading-none tracking-tight md:text-7xl">
           {[match.home, match.away].map((t) => (
             <span key={t} className="flex items-baseline gap-4">
-              <span className="tabular-nums" style={{ color: teamColour(t) }}>
+              <span className="tabular-nums" style={{ color: teamInk(t) }}>
                 {match.score[t]}
               </span>
               {t}

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Bangers, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Script from "next/script";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -13,12 +15,28 @@ export const metadata: Metadata = {
     "Scroll-driven data stories of four Cristiano Ronaldo matches, with shot maps, xG timelines and pass networks from a home-made xG model.",
 };
 
-export const viewport: Viewport = { themeColor: "#0b0f0c" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#08110d" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f4ea" },
+  ],
+};
+
+/** Set the theme before the first paint so the page never flashes the wrong colours. */
+const themeScript = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${bangers.variable} antialiased`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} ${bangers.variable} antialiased`}
+    >
       <body className="min-h-svh">
+        <Script id="theme" strategy="beforeInteractive">
+          {themeScript}
+        </Script>
+        <ThemeToggle />
         {children}
         <footer className="border-t border-white/10 px-5 py-8 text-center text-xs leading-relaxed text-white/50">
           Event data:{" "}

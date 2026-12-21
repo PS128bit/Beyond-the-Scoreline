@@ -1,6 +1,6 @@
 import type { Match, RatingPart } from "@/lib/types";
 import { nameLookup } from "@/lib/format";
-import { teamColour } from "@/lib/teams";
+import { teamInk } from "@/lib/teams";
 import { modelReport } from "@/lib/data";
 
 const PARTS: { key: RatingPart; label: string }[] = [
@@ -78,7 +78,7 @@ export default function RatingCard({ match }: { match: Match }) {
         {match.ratings.map((r, i) => (
           <li key={r.player} className="flex items-center gap-3 px-4 py-2.5 text-sm">
             <span className="w-4 tabular-nums text-foreground/40">{i + 1}</span>
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: teamColour(r.team) }} />
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: teamInk(r.team) }} />
             <span className={`flex-1 ${r.player === cr.player ? "font-semibold" : ""}`}>{name(r.player)}</span>
             <RatingBadge rating={r.rating} />
           </li>
