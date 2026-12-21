@@ -5,7 +5,9 @@ import type { GoalReplay, Match, Shot } from "@/lib/types";
 import { teamColour } from "@/lib/teams";
 import { displayMinute, nameLookup, pct } from "@/lib/format";
 import { buildEngine, IMPACT, type Engine } from "./engine";
-import { DrawnBall, DrawnDefs, DrawnGoal, DrawnPitch, DrawnPlayer, INK, lift } from "./Drawn";
+import { DrawnBall, DrawnDefs, DrawnGoal, DrawnPitch, INK, lift } from "./Drawn";
+import { Athlete } from "./Athlete";
+import { kitFor } from "./kits";
 
 const SCREEN_W = 160, SCREEN_H = 90;
 
@@ -118,7 +120,13 @@ export default function AnimeReplay({ replay, shot, match, playKey = 0, fixedTim
   const xgFill = ph === "shot" ? Math.min((t - engine.shotStart) / 0.8, 1) * replay.xg : ph === "intro" || ph === "build" ? 0 : replay.xg;
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border-2 border-black bg-black" style={{ aspectRatio: "16 / 9" }}>
+    <div
+      className="relative w-full overflow-hidden rounded-2xl border-2 border-black bg-black"
+      style={{ aspectRatio: "16 / 9" }}
+      data-shot-start={engine.shotStart.toFixed(2)}
+      data-shot-end={engine.shotEnd.toFixed(2)}
+      data-total={engine.total.toFixed(2)}
+    >
       {/* the world, seen through the camera */}
       <svg
         viewBox={`${cam.x + shake[0]} ${cam.y + shake[1]} ${cam.w} ${cam.h}`}
@@ -131,11 +139,13 @@ export default function AnimeReplay({ replay, shot, match, playKey = 0, fixedTim
         <DrawnPitch />
         <DrawnGoal bulge={sinceShot > 0 ? Math.max(0, Math.sin(Math.min(sinceShot / 0.5, 1) * Math.PI) * 1.2 + (sinceShot > 0.5 ? 0.35 : 0)) : 0} ballY={engine.end[1]} />
         {people.map((s) => (
-          <DrawnPlayer
+          <Athlete
             key={s.id}
             s={s}
             t={t}
-            kit={teamColour(s.attacking ? attack : defend)}
+            kit={kitFor(s.attacking ? attack : defend, s.keeper)}
+            ballScreen={[...lift(ball.p[0], ball.p[1], ball.z)] as [number, number]}
+            target={[...lift(engine.end[0], engine.end[1], engine.endZ)] as [number, number]}
             number={s.name ? jersey.get(s.name) : undefined}
             label={s.onBall || (s.scorer && ph === "goal") ? short(s.name!) : undefined}
           />

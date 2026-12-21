@@ -35,6 +35,8 @@ export type Engine = {
   endZ: number;
 };
 
+export type KeeperMode = "stand" | "dive" | "low";
+
 export type PlayerState = {
   id: string;
   p: Vec;
@@ -45,10 +47,15 @@ export type PlayerState = {
   name?: string;
   onBall: boolean;
   scorer: boolean;
-  /** 0 = standing, 1 = full dive (keeper) */
-  dive: number;
-  diveDir: number;
+  /** progress through a kick (wind-up, strike, follow-through), 0..1, or -1 when not kicking */
+  kick: number;
+  /** the free-kick taker's set stance before the run-up */
+  stance: boolean;
+  /** the scorer after the goal: fists up while running, then a leap */
+  celebrate: boolean;
   jump: number;
+  /** keepers only: what he did (from the data), and how far through it he is */
+  gk?: { mode: KeeperMode; k: number; land: number; reach: number };
 };
 
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -158,6 +165,13 @@ export function buildEngine(replay: GoalReplay, shot: Shot | undefined): Engine 
     });
     if (best >= 0) frame.splice(best, 1);
   }
+  // free kicks: a teammate standing over the ball steps aside before the run-up
+  if (replay.shot_type === "Free Kick") {
+    const spot0 = acts[0].start as Vec;
+    for (const f of frame) {
+      if (f.mate && dist(f.p, spot0) < 5) f.p = [f.p[0] - 1.2, f.p[1] + (Math.sign(f.p[1] - spot0[1]) || 1) * 2.6];
+    }
+  }
   // no freeze frame (old data, penalties): put a keeper on his line
   if (!frame.some((f) => f.keeper)) frame.push({ p: [119, 40], mate: false, keeper: true });
 
@@ -166,6 +180,49 @@ export function buildEngine(replay: GoalReplay, shot: Shot | undefined): Engine 
     const k = keeper ? 0.05 : 0.35;
     return [p[0] + (b[0] - ballShot[0]) * k, p[1] + (b[1] - ballShot[1]) * (keeper ? 0.15 : k)];
   }
+
+  // kicks: every pass and the shot, timed around the moment the ball leaves the foot
+  const kicks = new Map<string, { at: number; slow: number }[]>();
+  for (const a of acts) {
+    if (a.type !== "Pass" && a.type !== "Shot") continue;
+    kicks.set(a.player, [...(kicks.get(a.player) ?? []), { at: a.at, slow: a.type === "Shot" ? 1.8 : 1 }]);
+  }
+  const WIND = 0.32, FOLLOW = 0.3;
+  const kickAt = (n: string, t: number) => {
+    for (const k of kicks.get(n) ?? []) {
+      const from = k.at - WIND, to = k.at + FOLLOW * k.slow;
+      if (t >= from && t <= to) {
+        // wind-up maps to 0..0.55, contact at 0.55, follow-through to 1
+        return t < k.at ? ((t - from) / WIND) * 0.55 : 0.55 + ((t - k.at) / (FOLLOW * k.slow)) * 0.45;
+      }
+    }
+    return -1;
+  };
+
+  // free kicks: the taker stands a few steps back, then runs up
+  const freeKick = replay.shot_type === "Free Kick";
+  const RUNUP = 0.75;
+  const spot = acts[0].start as Vec;
+  const dir = (() => {
+    const d = dist(spot, end) || 1;
+    return [(end[0] - spot[0]) / d, (end[1] - spot[1]) / d] as Vec;
+  })();
+  // approach from the side away from any teammate standing over the ball
+  const nearMate = (shot?.freeze_frame ?? []).find(([x, y, mate]) => mate && dist([x, y], spot) < 5);
+  const side = nearMate ? -Math.sign(nearMate[1] - spot[1]) || 1 : 1;
+  const standAt: Vec = [spot[0] - dir[0] * 3.4 - 1.2, spot[1] - dir[1] * 3.4 + 1.1 * side];
+  const takerPos = (t: number): Vec => {
+    if (t <= shotStart - RUNUP) return standAt;
+    const k = clamp01((t - (shotStart - RUNUP)) / RUNUP);
+    const kk = k * k * (3 - 2 * k) * 0.6 + k * 0.4;
+    // aim just behind and beside the ball so the strike lands on it
+    return lerpV(standAt, [spot[0] - 0.55, spot[1] + 0.45 * side], kk);
+  };
+
+  // the keeper: only dives if StatsBomb says he did
+  const technique = replay.keeper?.technique ?? null;
+  const gkMode: KeeperMode =
+    technique === "Diving" ? "dive" : replay.keeper?.position === "Prone" ? "low" : "stand";
 
   function players(t: number): PlayerState[] {
     const dt = 0.06;
@@ -180,9 +237,10 @@ export function buildEngine(replay: GoalReplay, shot: Shot | undefined): Engine 
     };
     for (const [n, list] of named) {
       const scorer = n === replay.player;
-      let p = namedPos(list, t), q = namedPos(list, t - dt);
+      const pos = (tt: number) => (scorer && freeKick && tt < shotStart ? takerPos(tt) : namedPos(list, tt));
+      let p = pos(t), q = pos(t - dt);
       if (scorer && t > shotEnd) {
-        const base = namedPos(list, shotEnd);
+        const base = pos(shotEnd);
         p = celebrate(base, t);
         q = celebrate(base, t - dt);
       }
@@ -191,20 +249,37 @@ export function buildEngine(replay: GoalReplay, shot: Shot | undefined): Engine 
       if (scorer && celebrating && tj > 0 && tj < 0.7) jump = Math.sin((tj / 0.7) * Math.PI) * 2.2;
       out.push({
         id: n, p, v: [(p[0] - q[0]) / dt, (p[1] - q[1]) / dt], attacking: true, keeper: false, name: n,
-        onBall: current.player === n && t < shotEnd, scorer, dive: 0, diveDir: 0, jump,
+        onBall: current.player === n && t < shotEnd, scorer, kick: kickAt(n, t),
+        stance: scorer && freeKick && t < shotStart - RUNUP, celebrate: scorer && t > shotEnd + 0.15, jump,
       });
     }
     frame.forEach((f, i) => {
-      const p = crowdPos(f.p, t, f.keeper), q = crowdPos(f.p, t - dt, f.keeper);
-      let dive = 0, diveDir = 0;
-      if (f.keeper && t > shotStart) {
-        dive = clamp01((t - shotStart - shotAct.dur * 0.45) / (shotAct.dur * 0.5));
-        diveDir = Math.sign(end[1] - f.p[1]) || 1;
+      let p = crowdPos(f.p, t, f.keeper), q = crowdPos(f.p, t - dt, f.keeper);
+      let gk: PlayerState["gk"];
+      if (f.keeper) {
+        // a small shuffle across as the ball comes, then (only if he really did) the dive
+        const into = clamp01((t - shotStart) / shotAct.dur);
+        const shuffle = Math.max(Math.min((end[1] - f.p[1]) * 0.12, 0.45), -0.45);
+        const sp = (tt: number): Vec => {
+          const kk = clamp01((tt - shotStart) / shotAct.dur);
+          const c = crowdPos(f.p, tt, true);
+          return [c[0], c[1] + shuffle * Math.sin(Math.min(kk * 1.6, 1) * Math.PI * 0.5)];
+        };
+        p = sp(t);
+        q = sp(t - dt);
+        const diveStart = shotStart + shotAct.dur * 0.58; // a beat late: the ball beats him
+        gk = {
+          mode: gkMode,
+          k: gkMode === "dive" ? clamp01((t - diveStart) / (shotEnd - diveStart + 0.3)) : into,
+          land: clamp01((t - shotEnd - 0.35) / 0.45),
+          // standing keepers who got a touch (Touched In) reach for it
+          reach: technique === "Standing" ? clamp01((into - 0.6) / 0.4) : 0,
+        };
       }
-      const dp: Vec = f.keeper ? [p[0], p[1] + diveDir * dive * 1.6] : p;
       out.push({
-        id: `ff${i}`, p: dp, v: [(p[0] - q[0]) / dt, (p[1] - q[1]) / dt], attacking: f.mate, keeper: f.keeper,
-        onBall: false, scorer: false, dive, diveDir, jump: 0,
+        id: f.keeper ? (replay.keeper?.name ?? `ff${i}`) : `ff${i}`, p, v: [(p[0] - q[0]) / dt, (p[1] - q[1]) / dt],
+        attacking: f.mate, keeper: f.keeper, name: f.keeper ? replay.keeper?.name : undefined,
+        onBall: false, scorer: false, kick: -1, stance: false, celebrate: false, jump: 0, gk,
       });
     });
     return out;

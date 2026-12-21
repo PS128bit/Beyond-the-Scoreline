@@ -128,5 +128,7 @@ export type GoalReplay = {
   period: number;
   shot_type: string;
   xg: number;
+  /** what the keeper did, from StatsBomb's Goal Keeper event ("Diving", "Standing" or null) */
+  keeper: { name: string; technique: string | null; position: string | null } | null;
   actions: ReplayAction[];
 };
