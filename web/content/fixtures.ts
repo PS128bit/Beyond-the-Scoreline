@@ -121,22 +121,8 @@ export const EURO_TOURNAMENTS: Season[] = [
 ];
 
 /** Popular matches that aren't in the free event data (shown as fact cards next to the stories). */
-export const POPULAR_FACTS: (Fixture & { competition: string; hook: string })[] = [
-  {
-    date: "2025-06-08",
-    competition: "UEFA Nations League 2025 · Final",
-    stage: "Final, Munich",
-    phase: "ko",
-    home: PT,
-    away: "Spain",
-    score: [2, 2],
-    extra: "Portugal won 5–3 on penalties",
-    ronaldoGoals: 1,
-    ronaldoAssists: 0,
-    hook: "At 40, the equaliser against the European champions, and another trophy.",
-    note: "His volley on 61' made it 2–2 after Spain had led twice. Not in the free event data, so this one is a fact card.",
-  },
-];
+/** Popular-tab games without event data, shown as fact cards. Empty while every popular game has a full story. */
+export const POPULAR_FACTS: (Fixture & { competition: string; hook: string })[] = [];
 
 export const SOURCES = [
   { label: "Real Madrid season pages (Wikipedia)", href: "https://en.wikipedia.org/wiki/2016%E2%80%9317_Real_Madrid_CF_season" },

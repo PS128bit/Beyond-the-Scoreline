@@ -111,6 +111,22 @@ export const LOOKS: Record<string, Look> = {
   "Kevin De Bruyne": L("fair", "short", "#c46b2a"),
   "Romelu Lukaku Menama": L("deep", "buzz", BLACK, "stubble"),
   "Thibaut Courtois": L("fair", "short", MID),
+  // World Cup 2018: Portugal 1–0 Morocco
+  "José Miguel da Rocha Fonte": L("fair", "short", DARK, "full"),
+  "João Mário Naval da Costa Eduardo": L("olive", "short", DARK, "stubble"),
+  "Adrien Sebastian Perruchet Silva": L("light", "short", DARK, "stubble"),
+  "Munir Mohand Mohamedi": L("tan", "buzz", BLACK, "full"),
+  "Medhi Amine El Mouttaqi Benatia": L("tan", "bald", BLACK, "full"),
+  "Romain Saïss": L("olive", "slick", DARK, "full"),
+  "Manuel Marouan da Costa Trinidade": L("tan", "buzz", BLACK, "stubble"),
+  "Hamza Mendyl": L("brown", "short", BLACK),
+  "Nordin Amrabat": L("tan", "buzz", BLACK, "full"),
+  "Karim El Ahmadi Al Aroos": L("brown", "buzz", BLACK, "full"),
+  "Mbark Boussoufa": L("tan", "buzz", BLACK, "full"),
+  "Hakim Ziyech": L("tan", "slick", DARK, "stubble"),
+  "Younès Belhanda": L("tan", "short", BLACK, "full"),
+  "Khalid Boutaïb": L("brown", "buzz", BLACK, "full"),
+  "Achraf Hakimi Mouh": L("tan", "short", BLACK),
 };
 
 const CROWD_HAIR: Hair[] = ["short", "crop", "buzz", "messy", "slick", "short"];
