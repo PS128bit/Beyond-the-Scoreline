@@ -18,7 +18,7 @@ export default function Home() {
         <br />
         by the numbers
       </h1>
-      <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">
+      <p className="mt-5 max-w-xl text-lg leading-relaxed text-foreground/70">
         His biggest nights, retold shot by shot. Every chance is rated by an expected-goals model trained from{" "}
         {modelReport.non_penalty_shots.toLocaleString("en-GB")} shots for this project, and every performance by a
         match rating we built the same way. Pick a match and scroll.
@@ -35,9 +35,9 @@ export default function Home() {
                 <li key={slug}>
                   <Link
                     href={`/match/${slug}`}
-                    className="group block h-full rounded-2xl border border-white/10 bg-[var(--card)] p-6 transition hover:border-white/30 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                    className="group block h-full rounded-2xl border border-foreground/10 bg-[var(--card)] p-6 transition hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
                   >
-                    <p className="text-xs text-white/50">
+                    <p className="text-xs text-foreground/50">
                       {match.competition} · {formatDate(match.date)}
                     </p>
                     <div className="mt-4 space-y-1 text-xl font-bold">
@@ -51,8 +51,8 @@ export default function Home() {
                         </div>
                       ))}
                     </div>
-                    <p className="mt-4 text-sm leading-relaxed text-white/70">{story.hook}</p>
-                    <p className="mt-4 flex flex-wrap items-center gap-4 text-xs text-white/50 tabular-nums">
+                    <p className="mt-4 text-sm leading-relaxed text-foreground/70">{story.hook}</p>
+                    <p className="mt-4 flex flex-wrap items-center gap-4 text-xs text-foreground/50 tabular-nums">
                       <span>
                         xG {match.stats[match.home].xg.toFixed(2)}–{match.stats[match.away].xg.toFixed(2)}
                       </span>
@@ -74,12 +74,12 @@ export default function Home() {
             })}
             {POPULAR_FACTS.map((f) => (
               <li key={f.date}>
-                <div className="h-full rounded-2xl border border-white/10 bg-[var(--card)] p-6">
-                  <p className="flex items-start justify-between gap-2 text-xs text-white/50">
+                <div className="h-full rounded-2xl border border-foreground/10 bg-[var(--card)] p-6">
+                  <p className="flex items-start justify-between gap-2 text-xs text-foreground/50">
                     <span>
                       {f.competition} · {formatDate(f.date)}
                     </span>
-                    <span className="shrink-0 rounded-full border border-white/15 px-2 py-0.5">Fact card</span>
+                    <span className="shrink-0 rounded-full border border-foreground/15 px-2 py-0.5">Fact card</span>
                   </p>
                   <div className="mt-4 space-y-1 text-xl font-bold">
                     {[f.home, f.away].map((t, i) => (
@@ -92,12 +92,12 @@ export default function Home() {
                       </div>
                     ))}
                   </div>
-                  {f.extra && <p className="mt-1 text-xs text-white/50">{f.extra}</p>}
-                  <p className="mt-4 text-sm leading-relaxed text-white/70">{f.hook}</p>
-                  <p className="mt-4 flex items-center gap-2 text-xs text-white/50">
+                  {f.extra && <p className="mt-1 text-xs text-foreground/50">{f.extra}</p>}
+                  <p className="mt-4 text-sm leading-relaxed text-foreground/70">{f.hook}</p>
+                  <p className="mt-4 flex items-center gap-2 text-xs text-foreground/50">
                     Ronaldo <GoalsAssists goals={f.ronaldoGoals} assists={f.ronaldoAssists} />
                   </p>
-                  {f.note && <p className="mt-3 text-xs leading-relaxed text-white/50">{f.note}</p>}
+                  {f.note && <p className="mt-3 text-xs leading-relaxed text-foreground/50">{f.note}</p>}
                 </div>
               </li>
             ))}
@@ -105,7 +105,7 @@ export default function Home() {
           ),
           ucl: (
             <div className="space-y-10">
-              <p className="max-w-2xl leading-relaxed text-white/70">
+              <p className="max-w-2xl leading-relaxed text-foreground/70">
                 Three Champions Leagues in a row with Real Madrid, from 2015/16 to 2017/18, and Ronaldo the top scorer in
                 all three. The knockout nights are the story. The three finals have full event data, so they get shot
                 maps, our xG, his rating and anime replays; the other games are fact cards.
@@ -118,7 +118,7 @@ export default function Home() {
           ),
           euro: (
             <div className="space-y-10">
-              <p className="max-w-2xl leading-relaxed text-white/70">
+              <p className="max-w-2xl leading-relaxed text-foreground/70">
                 Euro 2016, which Portugal won, and Euro 2020, where Ronaldo was top scorer. All four of Portugal&apos;s
                 Euro 2020 games have full event data. Euro 2016 isn&apos;t in the free data, so those are fact cards.
               </p>
@@ -130,12 +130,12 @@ export default function Home() {
           ),
         }}
       />
-      <p className="mt-16 text-xs leading-relaxed text-white/40">
+      <p className="mt-16 text-xs leading-relaxed text-foreground/40">
         Fact cards checked against{" "}
         {SOURCES.map((src, i) => (
           <span key={src.href}>
             {i > 0 && (i === SOURCES.length - 1 ? " and " : ", ")}
-            <a href={src.href} className="underline hover:text-white/70" target="_blank" rel="noreferrer">
+            <a href={src.href} className="underline hover:text-foreground/70" target="_blank" rel="noreferrer">
               {src.label}
             </a>
           </span>
