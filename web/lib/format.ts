@@ -12,7 +12,8 @@ export const pct = (xg: number) => `${Math.round(xg * 100)}%`;
 
 /** Map full registered names to the names fans know (from the line-up nicknames). */
 export function nameLookup(match: Match) {
-  const map = new Map<string, string>();
+  // A few players StatsBomb lists without a short name
+  const map = new Map<string, string>([["Marco Asensio Willemsen", "Marco Asensio"]]);
   for (const team of Object.values(match.lineups)) for (const p of team) map.set(p.name, p.nickname);
   return (name: string | null | undefined) => (name ? map.get(name) ?? name : "");
 }

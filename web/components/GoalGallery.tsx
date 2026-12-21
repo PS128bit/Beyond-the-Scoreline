@@ -6,6 +6,8 @@ import { teamColour } from "@/lib/teams";
 import { displayMinute, nameLookup, pct } from "@/lib/format";
 import Pitch from "./Pitch";
 import GoalReplay from "./GoalReplay";
+import GoalVideo from "./GoalVideo";
+import { VIDEOS, videoStart } from "@/content/videos";
 
 /** Every goal in the match, replayed from the event data. Pick one to watch the move. */
 export default function GoalGallery({ data }: { data: MatchData }) {
@@ -15,6 +17,7 @@ export default function GoalGallery({ data }: { data: MatchData }) {
   const [playKey, setPlayKey] = useState(0);
   if (!replays.length) return null;
   const replay = replays[index];
+  const video = VIDEOS[match.slug];
 
   return (
     <section className="mx-auto max-w-4xl px-5 py-16" aria-labelledby="replays-title">
@@ -48,7 +51,8 @@ export default function GoalGallery({ data }: { data: MatchData }) {
         ))}
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-white/10">
+      <div className={`mt-4 grid gap-4 ${video ? "md:grid-cols-2" : ""}`}>
+      <div className="overflow-hidden rounded-2xl border border-white/10 self-start">
         <svg viewBox="-1 -1 122 82" className="block w-full" role="img" aria-label={`Replay of ${name(replay.player)}'s goal`}>
           <Pitch />
           <GoalReplay
@@ -59,6 +63,16 @@ export default function GoalGallery({ data }: { data: MatchData }) {
             playKey={playKey}
           />
         </svg>
+      </div>
+      {video && (
+        <GoalVideo
+          key={replay.shot_id}
+          videoId={video.videoId}
+          channel={video.channel}
+          start={videoStart(match.slug, replay.minute, replay.player)}
+          title={`${name(replay.player)}, ${displayMinute(replay.minute, replay.period)}, ${match.title}`}
+        />
+      )}
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-white/60">
         <span>
