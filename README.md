@@ -28,6 +28,10 @@ web/            (Next.js + D3 + Scrollama + Tailwind, deployed on Vercel)
 
 The JSON files in `web/public/data` are the contract between the two halves.
 
+**Goal replays:** `replays.json` holds the move behind every goal (each pass, carry and the shot, with
+timestamps). The site animates it at real speed, squeezing out long pauses. For Euro 2020 the 360 data
+adds the position of every visible player at each action.
+
 ## Our xG model
 
 * Trained on 60,546 non-penalty shots from 2,459 men's matches in StatsBomb open data.

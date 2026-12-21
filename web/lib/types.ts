@@ -91,6 +91,7 @@ export type MatchData = {
   shots: Shot[];
   timeline: Timeline;
   passes: Record<string, PassNet>;
+  replays: GoalReplay[];
 };
 
 export type ModelReport = {
@@ -103,4 +104,29 @@ export type ModelReport = {
   chosen_model: string;
   models: Record<string, { log_loss: number; brier: number; roc_auc: number; corr_with_statsbomb: number }>;
   benchmark_statsbomb_xg: { log_loss: number; brier: number; roc_auc: number };
+};
+
+export type ReplayAction = {
+  type: "Pass" | "Carry" | "Dribble" | "Shot";
+  player: string;
+  /** seconds since the first action of the move */
+  t: number;
+  duration: number;
+  start: [number, number];
+  end: [number, number];
+  cross: boolean;
+  /** 360 data: [x, y, isTeammate, isKeeper] for every visible player (Euro 2020 only) */
+  frame?: [number, number, number, number][];
+};
+
+export type GoalReplay = {
+  shot_id: string;
+  team: string;
+  player: string;
+  minute: number;
+  second: number;
+  period: number;
+  shot_type: string;
+  xg: number;
+  actions: ReplayAction[];
 };

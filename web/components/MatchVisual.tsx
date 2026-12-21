@@ -10,6 +10,7 @@ import Pitch, { orient } from "./Pitch";
 import ShotMarker, { radius } from "./ShotMarker";
 import { POSITION_XY } from "./positions";
 import XgTimeline from "./XgTimeline";
+import GoalReplay from "./GoalReplay";
 
 export const shotTime = (s: Pick<Shot, "minute" | "second">) => s.minute + s.second / 60;
 
@@ -26,13 +27,18 @@ export default function MatchVisual({ data, step, time }: Props) {
   const [selected, setSelected] = useState<Shot | null>(null);
   const isHome = (team: string) => team === match.home;
   const focus = step.kind === "moment" ? findShot(shots, step.shot) : undefined;
+  const replay = focus ? data.replays.find((r) => r.shot_id === focus.id) : undefined;
+  // Each goal moment first replays the move at real speed, then zooms in on the shot.
+  const [doneFor, setDoneFor] = useState<string | null>(null);
+  const [playKey, setPlayKey] = useState(0);
+  const replaying = !!replay && doneFor !== replay.shot_id;
   const pitchKinds = ["lineups", "shots", "passes", "moment", "fulltime"];
   const showPitch = pitchKinds.includes(step.kind);
 
   // Zoom into the attacking third for a single moment.
   let zoom = "translate(0px, 0px) scale(1)";
   let markerScale = 1;
-  if (focus) {
+  if (focus && !replaying) {
     const [fx, fy] = orient(focus.location[0], focus.location[1], isHome(focus.team));
     const k = 2.4;
     const w = 120 / k, h = 80 / k;
@@ -40,16 +46,30 @@ export default function MatchVisual({ data, step, time }: Props) {
     const y0 = Math.min(Math.max(fy - h / 2, -1), 80 - h + 1);
     zoom = `translate(${-x0 * k}px, ${-y0 * k}px) scale(${k})`;
     markerScale = 0.55; // keep markers a sensible size when zoomed in
+  } else if (replay && replaying) {
+    // Frame the whole move: fit its bounding box (3:2, at least half a pitch wide).
+    const pts = replay.actions.flatMap((a) => [a.start, a.end]).map((p) => orient(p[0], p[1], isHome(replay.team)));
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const w = Math.min(Math.max(Math.max(...xs) - Math.min(...xs) + 16, (Math.max(...ys) - Math.min(...ys) + 14) * 1.5, 60), 122);
+    const h = w / 1.5;
+    const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+    const x0 = Math.min(Math.max(cx - w / 2, -1), 121 - w);
+    const y0 = Math.min(Math.max(cy - h / 2, -1), 81 - h);
+    const k = 122 / w;
+    zoom = `translate(${-1 - x0 * k}px, ${-1 - y0 * k}px) scale(${k})`;
   }
 
-  const visibleShots =
-    step.kind === "moment" && focus
+  const visibleShots = replaying
+    ? []
+    : step.kind === "moment" && focus
       ? shots.filter((s) => shotTime(s) <= shotTime(focus))
       : step.kind === "shots" || step.kind === "fulltime"
         ? shots.filter((s) => shotTime(s) <= time)
         : [];
 
-  const goalsSoFar = match.goals.filter((g) => g.minute + g.second / 60 <= time + 0.01);
+  // While a goal's build-up is replaying, the scoreboard hasn't changed yet.
+  const clock = replaying ? time - 0.02 : time;
+  const goalsSoFar = match.goals.filter((g) => g.minute + g.second / 60 <= clock + 0.01);
   const score = (team: string) => goalsSoFar.filter((g) => g.team === team).length;
 
   return (
@@ -127,7 +147,19 @@ export default function MatchVisual({ data, step, time }: Props) {
             {step.kind === "passes" && step.team && <PassLayer data={data} team={step.team} isHome={isHome(step.team)} />}
 
             {/* Freeze frame for the moment */}
-            {focus && <FreezeFrame shot={focus} isHome={isHome(focus.team)} />}
+            {focus && !replaying && <FreezeFrame shot={focus} isHome={isHome(focus.team)} />}
+
+            {/* Animated build-up */}
+            {replay && replaying && (
+              <GoalReplay
+                key={replay.shot_id + playKey}
+                replay={replay}
+                isHome={isHome(replay.team)}
+                name={name}
+                playKey={playKey}
+                onDone={() => setDoneFor(replay.shot_id)}
+              />
+            )}
 
             {/* Shots */}
             {visibleShots.map((s) => {
@@ -170,12 +202,25 @@ export default function MatchVisual({ data, step, time }: Props) {
         </div>
 
         {/* Shot detail (tap / click a shot) */}
-        {(selected || focus) && step.kind !== "timeline" && step.kind !== "lineups" && step.kind !== "passes" && (
+        {replay && !replaying && (
+          <button
+            type="button"
+            onClick={() => {
+              setDoneFor(null);
+              setPlayKey((k) => k + 1);
+            }}
+            className="absolute right-1 bottom-1 min-h-11 rounded-full bg-white/10 px-4 text-sm font-semibold backdrop-blur hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+          >
+            ▶ Replay the move
+          </button>
+        )}
+
+        {!replaying && (selected || focus) && step.kind !== "timeline" && step.kind !== "lineups" && step.kind !== "passes" && (
           <ShotCard shot={(selected ?? focus)!} name={name} />
         )}
       </div>
 
-      <Legend kind={step.kind} />
+      <Legend kind={step.kind} replaying={replaying} />
     </div>
   );
 }
@@ -305,7 +350,7 @@ function ShotCard({ shot, name }: { shot: Shot; name: (n: string | null) => stri
   );
 }
 
-function Legend({ kind }: { kind: Step["kind"] }) {
+function Legend({ kind, replaying }: { kind: Step["kind"]; replaying: boolean }) {
   const text: Record<Step["kind"], string> = {
     lineups: "Starting XIs and formations",
     shots: "Size = xG · filled = goal · outline = missed · tap a shot",
@@ -314,5 +359,9 @@ function Legend({ kind }: { kind: Step["kind"] }) {
     passes: "Average pass positions · line thickness = passes between players",
     moment: "Grey = defenders · yellow ring = keeper · shaded = shooting cone",
   };
-  return <p className="text-center text-[11px] text-white/50 md:text-xs">{text[kind]}</p>;
+  return (
+    <p className="text-center text-[11px] text-white/50 md:text-xs">
+      {replaying ? "The move at real speed · solid = pass · dashed = carry · yellow = shot" : text[kind]}
+    </p>
+  );
 }

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -8,6 +9,7 @@ import { teamColour } from "@/lib/teams";
 import Story from "@/components/Story";
 import StatTable from "@/components/StatTable";
 import Method from "@/components/Method";
+import GoalGallery from "@/components/GoalGallery";
 
 export function generateStaticParams() {
   return SLUGS.map((slug) => ({ slug }));
@@ -19,7 +21,16 @@ export async function generateMetadata({ params }: PageProps<"/match/[slug]">): 
   return data ? { title: `${data.match.title} · Ronaldo, by the numbers`, description: STORIES[slug].hook } : {};
 }
 
-export default async function MatchPage({ params }: PageProps<"/match/[slug]">) {
+export default function MatchPage({ params }: PageProps<"/match/[slug]">) {
+  // Reading the URL inside Suspense keeps one shared, instant shell for every match link.
+  return (
+    <Suspense fallback={<div className="min-h-svh" />}>
+      <MatchContent params={params} />
+    </Suspense>
+  );
+}
+
+async function MatchContent({ params }: { params: PageProps<"/match/[slug]">["params"] }) {
   const { slug } = await params;
   const data = getMatch(slug);
   const story = STORIES[slug];
@@ -60,6 +71,9 @@ export default async function MatchPage({ params }: PageProps<"/match/[slug]">) 
 
       {/* 2–7. The scrollytelling story */}
       <Story data={data} story={story} />
+
+      {/* Goal replays */}
+      <GoalGallery data={data} />
 
       {/* Full-time numbers */}
       <section className="mx-auto max-w-2xl px-5 py-16">
