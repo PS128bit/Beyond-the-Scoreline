@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+.venv/
+.ipynb_checkpoints/
+__pycache__/
+data-pipeline/cache/
+data-pipeline/outputs/training_shots.parquet
+.env*
+.vercel

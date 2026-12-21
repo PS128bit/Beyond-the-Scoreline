@@ -1,0 +1,229 @@
+"""Export the JSON files the website reads, one folder per story match.
+
+For each match in MATCHES this writes web/public/data/<slug>/:
+  match.json     score, date, venue, line-ups, formations, Ronaldo's numbers
+  shots.json     every shot, scored with OUR xG model
+  timeline.json  cumulative xG per team, minute by minute, plus goal markers
+  passes.json    pass network for each starting XI (until the first substitution)
+and web/public/data/matches.json (the index for the match picker) + model.json.
+
+Run after train_xg.py:  python scripts/export_match.py
+"""
+from __future__ import annotations
+
+import json
+import warnings
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+from statsbombpy import sb
+
+from xg_features import build_features
+
+warnings.filterwarnings("ignore")  # statsbombpy warns about missing credentials (open data)
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "web" / "public" / "data"
+MODEL = ROOT / "data-pipeline" / "outputs"
+RONALDO = "Cristiano Ronaldo dos Santos Aveiro"
+
+MATCHES = [
+    {"slug": "portugal-spain-2018", "competition_id": 43, "season_id": 3, "match_id": 7576,
+     "title": "Portugal 3–3 Spain", "competition": "FIFA World Cup 2018 · Group B"},
+    {"slug": "ucl-final-2017", "competition_id": 16, "season_id": 2, "match_id": 18244,
+     "title": "Juventus 1–4 Real Madrid", "competition": "UEFA Champions League 2016/17 · Final"},
+    {"slug": "clasico-2012", "competition_id": 11, "season_id": 23, "match_id": 69324,
+     "title": "Barcelona 1–2 Real Madrid", "competition": "La Liga 2011/12"},
+    {"slug": "hungary-portugal-2021", "competition_id": 55, "season_id": 43, "match_id": 3788752,
+     "title": "Hungary 0–3 Portugal", "competition": "UEFA Euro 2020 · Group F"},
+]
+
+
+def r(v, n=3):
+    return None if v is None or (isinstance(v, float) and np.isnan(v)) else round(float(v), n)
+
+
+def as_bool(s: pd.Series) -> pd.Series:
+    return s.fillna(False).astype(bool) if s is not None else False
+
+
+def col(df, name, default=None):
+    return df[name] if name in df.columns else pd.Series(default, index=df.index)
+
+
+def shots_table(events: pd.DataFrame, model) -> pd.DataFrame:
+    by_id = events.set_index("id")
+    s = events[events.type == "Shot"].copy()
+    kp = col(s, "shot_key_pass_id")
+    def kp_field(field):
+        out = []
+        for k in kp:
+            if isinstance(k, str) and k in by_id.index and field in by_id.columns:
+                out.append(by_id.at[k, field])
+            else:
+                out.append(None)
+        return pd.Series(out, index=s.index)
+
+    raw = pd.DataFrame({
+        "id": s["id"], "minute": s["minute"], "second": s["second"], "period": s["period"],
+        "team": s["team"], "player": s["player"],
+        "x": s["location"].str[0], "y": s["location"].str[1],
+        "end_location": col(s, "shot_end_location"),
+        "play_pattern": s["play_pattern"],
+        "under_pressure": as_bool(col(s, "under_pressure")),
+        "body_part": s["shot_body_part"], "technique": s["shot_technique"], "shot_type": s["shot_type"],
+        "first_time": as_bool(col(s, "shot_first_time")), "one_on_one": as_bool(col(s, "shot_one_on_one")),
+        "open_goal": as_bool(col(s, "shot_open_goal")), "aerial_won": as_bool(col(s, "shot_aerial_won")),
+        "follows_dribble": as_bool(col(s, "shot_follows_dribble")),
+        "assist_cross": as_bool(kp_field("pass_cross")),
+        "assist_through_ball": as_bool(kp_field("pass_through_ball")),
+        "assist_cut_back": as_bool(kp_field("pass_cut_back")),
+        "assist_height": kp_field("pass_height"),
+        "assist_player": kp_field("player"),
+        "freeze_frame": col(s, "shot_freeze_frame").apply(lambda f: f if isinstance(f, list) else []),
+        "outcome": s["shot_outcome"],
+    })
+    X = build_features(raw)
+    raw["xg"] = model["model"].predict_proba(X)[:, 1]
+    raw.loc[raw.shot_type == "Penalty", "xg"] = model["penalty_xg"]
+    raw["distance"] = X["distance"]
+    raw["blockers"] = X["ff_blockers"]
+    return raw.sort_values(["period", "minute", "second"]).reset_index(drop=True)
+
+
+def goal_events(events: pd.DataFrame, shots: pd.DataFrame, teams: list[str]) -> list[dict]:
+    goals = [{"minute": int(g.minute), "second": int(g.second), "period": int(g.period), "team": g.team,
+              "player": g.player, "type": g.shot_type, "own_goal": False}
+             for g in shots[shots.outcome == "Goal"].itertuples()]
+    for og in events[events.type == "Own Goal Against"].itertuples():
+        other = [t for t in teams if t != og.team][0]
+        goals.append({"minute": int(og.minute), "second": int(og.second), "period": int(og.period),
+                      "team": other, "player": og.player, "type": "Own Goal", "own_goal": True})
+    return sorted(goals, key=lambda g: (g["period"], g["minute"], g["second"]))
+
+
+def timeline(shots: pd.DataFrame, teams: list[str], end_minute: int, goals: list[dict]) -> dict:
+    series = {}
+    for t in teams:
+        pts, total = [{"minute": 0, "xg": 0.0}], 0.0
+        for s in shots[shots.team == t].itertuples():
+            total += s.xg
+            pts.append({"minute": r(s.minute + s.second / 60, 2), "xg": r(total)})
+        pts.append({"minute": end_minute, "xg": r(total)})
+        series[t] = pts
+    return {"end_minute": end_minute, "series": series,
+            "goals": [{"minute": r(g["minute"] + g["second"] / 60, 2), "team": g["team"],
+                       "player": g["player"], "type": g["type"]} for g in goals]}
+
+
+def pass_network(events: pd.DataFrame, lineups: dict, team: str) -> dict:
+    ev = events[events.team == team]
+    subs = ev[ev.type == "Substitution"]
+    cutoff = (subs.minute + subs.second / 60).min() if len(subs) else 999
+    passes = ev[(ev.type == "Pass") & ((ev.minute + ev.second / 60) < cutoff)]
+    done = passes[passes["pass_outcome"].isna()] if "pass_outcome" in passes else passes
+    starters = [p for p in lineups[team] if any(pos.get("start_reason") == "Starting XI" for pos in p["positions"])]
+    names = {p["player_name"] for p in starters}
+    nodes = []
+    for p in starters:
+        mine = done[done.player == p["player_name"]]
+        if not len(mine):
+            continue
+        loc = np.array(mine.location.tolist())
+        nodes.append({"player": p["player_name"], "nickname": p.get("player_nickname") or p["player_name"],
+                      "jersey": p["jersey_number"], "position": p["positions"][0]["position"],
+                      "x": r(loc[:, 0].mean(), 1), "y": r(loc[:, 1].mean(), 1), "passes": int(len(mine))})
+    pairs = done[done.pass_recipient.isin(names)].groupby(["player", "pass_recipient"]).size()
+    edges = [{"from": a, "to": b, "count": int(c)} for (a, b), c in pairs.items() if c >= 3]
+    return {"until_minute": r(min(cutoff, 95), 1), "nodes": nodes, "edges": edges}
+
+
+def export(meta: dict, model) -> dict:
+    mrow = sb.matches(competition_id=meta["competition_id"], season_id=meta["season_id"])
+    m = mrow[mrow.match_id == meta["match_id"]].iloc[0]
+    events = sb.events(match_id=meta["match_id"])
+    lineups_df = sb.lineups(match_id=meta["match_id"])
+    lineups = {t: df.to_dict("records") for t, df in lineups_df.items()}
+    home, away = m.home_team, m.away_team
+    teams = [home, away]
+
+    shots = shots_table(events, model)
+    goals = goal_events(events, shots, teams)
+    end_minute = int(events.minute.max()) + 1
+
+    formations = {}
+    for t in teams:
+        xi = events[(events.type == "Starting XI") & (events.team == t)]
+        formations[t] = str(int(xi.iloc[0]["tactics"]["formation"])) if len(xi) else None
+
+    def lineup(t):
+        out = []
+        for p in lineups[t]:
+            starter = any(pos.get("start_reason") == "Starting XI" for pos in p["positions"])
+            out.append({"name": p["player_name"], "nickname": p.get("player_nickname") or p["player_name"],
+                        "jersey": p["jersey_number"], "starter": starter,
+                        "position": p["positions"][0]["position"] if p["positions"] else None})
+        return out
+
+    cr = shots[shots.player == RONALDO]
+    cr_passes = events[(events.type == "Pass") & (events.player == RONALDO)]
+    stats = {}
+    for t in teams:
+        st = shots[shots.team == t]
+        ps = events[(events.type == "Pass") & (events.team == t)]
+        stats[t] = {"goals": sum(g["team"] == t for g in goals), "xg": r(st.xg.sum(), 2),
+                    "shots": int(len(st)), "on_target": int(st.outcome.isin(["Goal", "Saved", "Saved To Post"]).sum()),
+                    "passes": int(len(ps)), "pass_accuracy": r(ps.pass_outcome.isna().mean() * 100, 1),
+                    "possession": None}
+    poss = events.groupby("possession_team").duration.sum()
+    for t in teams:
+        stats[t]["possession"] = r(poss.get(t, 0) / poss.sum() * 100, 1)
+
+    match = {
+        **{k: meta[k] for k in ("slug", "title", "competition")},
+        "date": str(m.match_date), "kickoff": str(m.kick_off), "stadium": m.get("stadium"),
+        "referee": m.get("referee"), "home": home, "away": away,
+        "score": {home: int(m.home_score), away: int(m.away_score)},
+        "formations": formations, "lineups": {t: lineup(t) for t in teams},
+        "goals": goals, "stats": stats,
+        "ronaldo": {"team": cr.team.iloc[0] if len(cr) else None, "shots": int(len(cr)),
+                    "goals": int((cr.outcome == "Goal").sum()), "xg": r(cr.xg.sum(), 2),
+                    "passes": int(len(cr_passes))},
+    }
+
+    shots_out = [{
+        "id": s.id, "minute": int(s.minute), "second": int(s.second), "period": int(s.period),
+        "team": s.team, "player": s.player, "location": [r(s.x, 1), r(s.y, 1)],
+        "end_location": [r(v, 1) for v in s.end_location] if isinstance(s.end_location, list) else None,
+        "xg": r(s.xg), "outcome": s.outcome, "body_part": s.body_part, "shot_type": s.shot_type,
+        "technique": s.technique, "assist": s.assist_player if isinstance(s.assist_player, str) else None,
+        "distance": r(s.distance, 1), "blockers": int(s.blockers),
+        # where everyone stood at the moment of the shot: [x, y, is_teammate, is_keeper]
+        "freeze_frame": [[r(p["location"][0], 1), r(p["location"][1], 1), int(p["teammate"]),
+                          int(p.get("position", {}).get("name") == "Goalkeeper")] for p in s.freeze_frame],
+    } for s in shots.itertuples()]
+
+    d = OUT / meta["slug"]
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "match.json").write_text(json.dumps(match, ensure_ascii=False))
+    (d / "shots.json").write_text(json.dumps(shots_out, ensure_ascii=False))
+    (d / "timeline.json").write_text(json.dumps(timeline(shots, teams, end_minute, goals), ensure_ascii=False))
+    (d / "passes.json").write_text(json.dumps({t: pass_network(events, lineups, t) for t in teams}, ensure_ascii=False))
+    print(f"{meta['slug']}: {len(shots_out)} shots, xG {stats[home]['xg']}–{stats[away]['xg']}, "
+          f"score {m.home_score}–{m.away_score}")
+    return {k: match[k] for k in ("slug", "title", "competition", "date", "home", "away", "score")}
+
+
+def main() -> None:
+    model = joblib.load(MODEL / "xg_model.joblib")
+    index = [export(meta, model) for meta in MATCHES]
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "matches.json").write_text(json.dumps(index, ensure_ascii=False, indent=1))
+    report = json.loads((MODEL / "xg_report.json").read_text())
+    (OUT / "model.json").write_text(json.dumps(report, indent=1))
+
+
+if __name__ == "__main__":
+    main()
