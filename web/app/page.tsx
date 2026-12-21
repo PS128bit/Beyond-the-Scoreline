@@ -11,7 +11,7 @@ import { GoalsAssists, IconKey } from "@/components/home/Icons";
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-5xl px-5 py-14 md:py-24">
+    <main className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-24">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">A data story</p>
       <h1 className="mt-3 text-4xl font-black leading-[1.05] tracking-tight md:text-6xl">
         Ronaldo,
@@ -27,7 +27,7 @@ export default function Home() {
       <HomeTabs
         panels={{
           popular: (
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
             {POPULAR.map((slug) => {
               const { match } = getMatch(slug)!;
               const story = STORIES[slug];
