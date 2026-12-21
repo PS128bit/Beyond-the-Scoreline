@@ -27,7 +27,7 @@ export default function GoalGallery({ data }: { data: MatchData }) {
       <h2 id="replays-title" className="text-2xl font-bold">
         Every goal, replayed
       </h2>
-      <p className="mt-2 max-w-xl text-white/60">
+      <p className="mt-2 max-w-xl text-foreground/60">
         Each move redrawn from the event data at real speed: every pass, carry and the shot, with long pauses on the
         ball shortened. Watch it as an anime scene or as the plain data on the pitch.
       </p>
@@ -44,17 +44,17 @@ export default function GoalGallery({ data }: { data: MatchData }) {
               setPlayKey((k) => k + 1);
             }}
             className={`flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm transition focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
-              i === index ? "border-white/60 bg-white/10" : "border-white/15 hover:border-white/40"
+              i === index ? "border-foreground/60 bg-foreground/10" : "border-foreground/15 hover:border-foreground/40"
             }`}
           >
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: teamColour(r.team) }} />
-            <span className="tabular-nums text-white/60">{displayMinute(r.minute, r.period)}</span>
+            <span className="tabular-nums text-foreground/60">{displayMinute(r.minute, r.period)}</span>
             {name(r.player).split(" ").slice(-1)[0]}
           </button>
         ))}
       </div>
 
-      <div className="mt-4 inline-flex rounded-full border border-white/15 p-1" role="group" aria-label="Replay style">
+      <div className="mt-4 inline-flex rounded-full border border-foreground/15 p-1" role="group" aria-label="Replay style">
         {(["anime", "data"] as const).map((v) => (
           <button
             key={v}
@@ -65,7 +65,7 @@ export default function GoalGallery({ data }: { data: MatchData }) {
               setPlayKey((k) => k + 1);
             }}
             className={`min-h-11 rounded-full px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
-              view === v ? "bg-white text-black" : "text-white/70 hover:text-white"
+              view === v ? "bg-foreground text-background" : "text-foreground/70 hover:text-foreground"
             }`}
           >
             {v === "anime" ? "Anime replay" : "Data replay"}
@@ -77,7 +77,7 @@ export default function GoalGallery({ data }: { data: MatchData }) {
       {view === "anime" ? (
         <AnimeGoal replay={replay} shot={shot} match={match} playKey={playKey} />
       ) : (
-      <div className="overflow-hidden rounded-2xl border border-white/10 self-start">
+      <div className="overflow-hidden rounded-2xl border border-foreground/10 self-start">
         <svg viewBox="-1 -1 122 82" className="block w-full" role="img" aria-label={`Replay of ${name(replay.player)}'s goal`}>
           <Pitch />
           <GoalReplay
@@ -102,7 +102,7 @@ export default function GoalGallery({ data }: { data: MatchData }) {
         />
       )}
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-white/60">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-foreground/60">
         <span>
           {name(replay.player)} · {displayMinute(replay.minute, replay.period)} ·{" "}
           {replay.actions.length} {replay.actions.length === 1 ? "action" : "actions"} · our xG{" "}
@@ -111,7 +111,7 @@ export default function GoalGallery({ data }: { data: MatchData }) {
         <button
           type="button"
           onClick={() => setPlayKey((k) => k + 1)}
-          className="min-h-11 rounded-full bg-white/10 px-4 font-semibold text-white hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+          className="min-h-11 rounded-full bg-foreground/10 px-4 font-semibold text-foreground hover:bg-foreground/20 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
         >
           ▶ Replay
         </button>

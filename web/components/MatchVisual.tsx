@@ -77,11 +77,11 @@ export default function MatchVisual({ data, step, time }: Props) {
       {/* Scoreboard */}
       <div className="flex items-center justify-center gap-3 text-sm font-semibold tabular-nums md:text-base" aria-live="polite">
         <TeamChip team={match.home} />
-        <span className="rounded-md bg-white/10 px-2.5 py-1 text-lg md:text-xl">
+        <span className="rounded-md bg-foreground/10 px-2.5 py-1 text-lg md:text-xl">
           {score(match.home)}–{score(match.away)}
         </span>
         <TeamChip team={match.away} square />
-        <span className="ml-1 w-14 text-xs font-normal text-white/50">
+        <span className="ml-1 w-14 text-xs font-normal text-foreground/50">
           {time > 0 ? displayMinute(Math.floor(Math.min(time, data.timeline.end_minute - 1))) : "KO"}
         </span>
       </div>
@@ -209,7 +209,7 @@ export default function MatchVisual({ data, step, time }: Props) {
               setDoneFor(null);
               setPlayKey((k) => k + 1);
             }}
-            className="absolute right-1 bottom-1 min-h-11 rounded-full bg-white/10 px-4 text-sm font-semibold backdrop-blur hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+            className="absolute right-1 bottom-1 min-h-11 rounded-full bg-foreground/10 px-4 text-sm font-semibold backdrop-blur hover:bg-foreground/20 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
           >
             ▶ Replay the move
           </button>
@@ -332,7 +332,7 @@ function FreezeFrame({ shot, isHome }: { shot: Shot; isHome: boolean }) {
 
 function ShotCard({ shot, name }: { shot: Shot; name: (n: string | null) => string }) {
   return (
-    <div className="pointer-events-none absolute bottom-1 left-1 max-w-[16rem] rounded-lg bg-black/75 px-3 py-2 text-xs leading-relaxed backdrop-blur md:text-sm">
+    <div className="pointer-events-none absolute bottom-1 left-1 max-w-[16rem] rounded-lg bg-black/75 px-3 py-2 text-xs text-white leading-relaxed backdrop-blur md:text-sm">
       <div className="font-semibold">
         {name(shot.player)} <span className="font-normal text-white/60">· {displayMinute(shot.minute, shot.period)}</span>
       </div>
@@ -360,7 +360,7 @@ function Legend({ kind, replaying }: { kind: Step["kind"]; replaying: boolean })
     moment: "Grey = defenders · yellow ring = keeper · shaded = shooting cone",
   };
   return (
-    <p className="text-center text-[11px] text-white/50 md:text-xs">
+    <p className="text-center text-[11px] text-foreground/50 md:text-xs">
       {replaying ? "The move at real speed · solid = pass · dashed = carry · yellow = shot" : text[kind]}
     </p>
   );

@@ -29,10 +29,10 @@ export default function StatTable({ match }: { match: Match }) {
             <div key={key}>
               <div className="flex justify-between text-sm tabular-nums">
                 <span className="font-semibold">{f(a)}</span>
-                <dt className="text-white/60">{label}</dt>
+                <dt className="text-foreground/60">{label}</dt>
                 <span className="font-semibold">{f(b)}</span>
               </div>
-              <div className="mt-1 flex h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+              <div className="mt-1 flex h-1.5 overflow-hidden rounded-full bg-foreground/10" aria-hidden="true">
                 <div style={{ width: `${share * 100}%`, background: teamColour(home) }} />
                 <div style={{ width: `${(1 - share) * 100}%`, background: teamColour(away) }} />
               </div>

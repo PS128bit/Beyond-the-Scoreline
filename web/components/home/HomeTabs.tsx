@@ -51,7 +51,7 @@ export default function HomeTabs({ panels }: { panels: Record<TabId, ReactNode> 
             tabIndex={tab === t.id ? 0 : -1}
             onClick={() => open(t.id)}
             className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
-              tab === t.id ? "bg-white text-black" : "border border-white/15 text-white/70 hover:border-white/40 hover:text-white"
+              tab === t.id ? "bg-foreground text-background" : "border border-foreground/15 text-foreground/70 hover:border-foreground/40 hover:text-foreground"
             }`}
           >
             {t.label}

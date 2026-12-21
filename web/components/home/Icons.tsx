@@ -20,7 +20,7 @@ export function Boot({ className = "" }: { className?: string }) {
 
 /** Goals as balls and assists as boots, with an accessible label. */
 export function GoalsAssists({ goals, assists }: { goals: number; assists: number }) {
-  if (!goals && !assists) return <span className="whitespace-nowrap text-white/40">no goals or assists</span>;
+  if (!goals && !assists) return <span className="whitespace-nowrap text-foreground/40">no goals or assists</span>;
   const label = [goals && `${goals} ${goals === 1 ? "goal" : "goals"}`, assists && `${assists} ${assists === 1 ? "assist" : "assists"}`]
     .filter(Boolean)
     .join(", ");
@@ -37,7 +37,7 @@ export function GoalsAssists({ goals, assists }: { goals: number; assists: numbe
 /** Key for the icons. */
 export function IconKey() {
   return (
-    <p className="flex items-center gap-4 text-sm text-white/60">
+    <p className="flex items-center gap-4 text-sm text-foreground/60">
       <span>⚽ goal</span>
       <span className="inline-flex items-center gap-1">
         <Boot /> assist

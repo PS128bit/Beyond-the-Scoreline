@@ -38,19 +38,19 @@ export default function XgTimeline({ data, upTo }: { data: MatchData; upTo: numb
       </defs>
       {y.ticks(4).map((t) => (
         <g key={t}>
-          <line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke="white" strokeOpacity={0.08} />
-          <text x={M.left - 8} y={y(t) + 4} textAnchor="end" fontSize={12} fill="white" opacity={0.5}>
+          <line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke="var(--foreground)" strokeOpacity={0.08} />
+          <text x={M.left - 8} y={y(t) + 4} textAnchor="end" fontSize={12} fill="var(--foreground)" opacity={0.5}>
             {t}
           </text>
         </g>
       ))}
       {[0, 15, 30, 45, 60, 75, 90].map((t) => (
-        <text key={t} x={x(t)} y={H - 12} textAnchor="middle" fontSize={12} fill="white" opacity={0.5}>
+        <text key={t} x={x(t)} y={H - 12} textAnchor="middle" fontSize={12} fill="var(--foreground)" opacity={0.5}>
           {t}&apos;
         </text>
       ))}
-      <line x1={x(45)} x2={x(45)} y1={M.top} y2={H - M.bottom} stroke="white" strokeOpacity={0.15} strokeDasharray="3 4" />
-      <text x={x(45) + 4} y={M.top + 10} fontSize={11} fill="white" opacity={0.4}>HT</text>
+      <line x1={x(45)} x2={x(45)} y1={M.top} y2={H - M.bottom} stroke="var(--foreground)" strokeOpacity={0.15} strokeDasharray="3 4" />
+      <text x={x(45) + 4} y={M.top + 10} fontSize={11} fill="var(--foreground)" opacity={0.4}>HT</text>
 
       <g clipPath={`url(#${id})`}>
         {Object.entries(timeline.series).map(([team, pts]) => (
@@ -66,7 +66,7 @@ export default function XgTimeline({ data, upTo }: { data: MatchData; upTo: numb
               ) : (
                 <circle cx={gx} cy={gy} r={6.5} fill={teamColour(g.team)} stroke="#0b0f0c" strokeWidth={2} />
               )}
-              <text x={gx} y={i % 2 ? gy + 22 : gy - 12} textAnchor="middle" fontSize={11} fill="white" opacity={0.85}>
+              <text x={gx} y={i % 2 ? gy + 22 : gy - 12} textAnchor="middle" fontSize={11} fill="var(--foreground)" opacity={0.85}>
                 {name(g.player).split(" ").slice(-1)[0]}
               </text>
             </g>
