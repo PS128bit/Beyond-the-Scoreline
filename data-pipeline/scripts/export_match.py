@@ -195,7 +195,17 @@ def goal_replays(events: pd.DataFrame, shots: pd.DataFrame, frames: dict) -> lis
                 **({"frame": [[r(p["location"][0], 1), r(p["location"][1], 1), int(p["teammate"]),
                                int(p.get("keeper", False))] for p in frame]} if frame else {}),
             })
+        # what the keeper did: StatsBomb logs "Diving" / "Standing" (or nothing) on the
+        # Goal Keeper event that answers the shot, so the drawing only dives when he really did
+        gk = events[(events["index"] > shot_ev["index"]) & (events["index"] <= shot_ev["index"] + 6)
+                    & (events.type == "Goal Keeper")]
+        keeper = None
+        if len(gk):
+            k = gk.iloc[0]
+            val = lambda c: k[c] if c in k and isinstance(k[c], str) else None
+            keeper = {"name": k.player, "technique": val("goalkeeper_technique"), "position": val("goalkeeper_position")}
         out.append({"shot_id": g.id, "team": g.team, "player": g.player, "minute": int(g.minute),
+                    "keeper": keeper,
                     "second": int(g.second), "period": int(g.period), "shot_type": g.shot_type,
                     "xg": r(g.xg), "actions": actions})
     return out
