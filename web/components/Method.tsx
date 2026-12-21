@@ -17,7 +17,7 @@ export default function Method() {
         Every xG number on this site comes from a model trained for this project, not from a data provider. It learned
         from <strong>{fmt(m.non_penalty_shots)} shots</strong> in {fmt(m.training_matches)} men&apos;s matches in StatsBomb&apos;s
         open data, using distance and angle to goal, body part, technique, the type of pass that set it up, and where
-        defenders and the keeper stood at the moment of the shot. The four matches in these stories were kept out of
+        defenders and the keeper stood at the moment of the shot. Every match with a full story here was kept out of
         training. Penalties are valued at the training-data conversion rate, {Math.round(m.penalty_xg * 100)}%.
       </p>
       <div className="mt-6 overflow-hidden rounded-xl border border-white/10">
@@ -47,6 +47,15 @@ export default function Method() {
       <p className="mt-3 text-sm text-white/50">
         StatsBomb&apos;s professional xG is shown only as a benchmark. The model is a gradient-boosted tree (XGBoost),
         chosen over a logistic regression baseline because it scored better on matches it had never seen.
+      </p>
+      <p className="mt-8 leading-relaxed text-white/80">
+        <strong>The match rating</strong> is ours too. First, an expected-threat model learned from{" "}
+        {fmt(m.rating.matches)} of the same matches how likely a possession is to end in a goal from each part of the
+        pitch. A player then earns credit for the threat his passes and carries add, for his shots (our xG, plus some
+        credit for finishing), for the chances he creates and for winning the ball back where the opponent was
+        dangerous, and loses it for giving the ball away. That total is ranked against{" "}
+        {fmt(m.rating.player_matches)} outfield performances of 45 minutes or more: the median is a 6.5, the top 10%
+        start at 7.7 and the top 1% at 8.9. Keepers aren&apos;t rated.
       </p>
     </section>
   );

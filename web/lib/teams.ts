@@ -10,6 +10,11 @@ export const TEAM_COLOURS: Record<string, string> = {
   Juventus: "#F472B6",
   Barcelona: "#3B82F6",
   Hungary: "#34D399",
+  "Atlético Madrid": "#F87171",
+  Liverpool: "#DC2626",
+  Germany: "#E5E7EB",
+  France: "#3B82F6",
+  Belgium: "#FACC15",
 };
 
 export const teamColour = (team: string) => TEAM_COLOURS[team] ?? "#A3A3A3";

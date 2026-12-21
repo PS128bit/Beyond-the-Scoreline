@@ -1,34 +1,76 @@
 {
- "training_matches": 2459,
- "non_penalty_shots": 60546,
- "train_shots": 48410,
- "test_shots": 12136,
- "penalties": 971,
- "penalty_xg": 0.7394,
+ "training_matches": 2454,
+ "non_penalty_shots": 60408,
+ "train_shots": 48197,
+ "test_shots": 12211,
+ "penalties": 958,
+ "penalty_xg": 0.738,
  "models": {
   "logistic_regression": {
-   "log_loss": 0.2647,
-   "brier": 0.0757,
-   "roc_auc": 0.8056,
-   "mean_pred": 0.1002,
-   "goal_rate": 0.1021,
-   "corr_with_statsbomb": 0.9165
+   "log_loss": 0.2553,
+   "brier": 0.0726,
+   "roc_auc": 0.8174,
+   "mean_pred": 0.0993,
+   "goal_rate": 0.1009,
+   "corr_with_statsbomb": 0.9219
   },
   "xgboost": {
-   "log_loss": 0.2605,
-   "brier": 0.0742,
-   "roc_auc": 0.8106,
-   "mean_pred": 0.1005,
-   "goal_rate": 0.1021,
-   "corr_with_statsbomb": 0.9204
+   "log_loss": 0.2528,
+   "brier": 0.0718,
+   "roc_auc": 0.8215,
+   "mean_pred": 0.0993,
+   "goal_rate": 0.1009,
+   "corr_with_statsbomb": 0.9248
   }
  },
  "benchmark_statsbomb_xg": {
-  "log_loss": 0.261,
-  "brier": 0.0743,
-  "roc_auc": 0.8114,
-  "mean_pred": 0.0944,
-  "goal_rate": 0.1021
+  "log_loss": 0.2535,
+  "brier": 0.072,
+  "roc_auc": 0.8225,
+  "mean_pred": 0.0934,
+  "goal_rate": 0.1009
  },
- "chosen_model": "xgboost"
+ "chosen_model": "xgboost",
+ "rating": {
+  "scale": [
+   {
+    "percentile": 0.0,
+    "impact": -1.1152,
+    "rating": 3.0
+   },
+   {
+    "percentile": 0.1,
+    "impact": 0.0336,
+    "rating": 5.6
+   },
+   {
+    "percentile": 0.5,
+    "impact": 0.4566,
+    "rating": 6.5
+   },
+   {
+    "percentile": 0.9,
+    "impact": 1.237,
+    "rating": 7.7
+   },
+   {
+    "percentile": 0.99,
+    "impact": 2.2358,
+    "rating": 8.9
+   },
+   {
+    "percentile": 1.0,
+    "impact": 4.5868,
+    "rating": 10.0
+   }
+  ],
+  "player_matches": 14408,
+  "matches": 700,
+  "weights": {
+   "finish": 0.7,
+   "xa": 0.5,
+   "assist": 0.3,
+   "win_base": 0.01
+  }
+ }
 }
