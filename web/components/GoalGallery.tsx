@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { MatchData } from "@/lib/types";
-import { teamColour } from "@/lib/teams";
+import { teamInk } from "@/lib/teams";
 import { displayMinute, nameLookup, pct } from "@/lib/format";
 import Pitch from "./Pitch";
 import GoalReplay from "./GoalReplay";
@@ -47,7 +47,7 @@ export default function GoalGallery({ data }: { data: MatchData }) {
               i === index ? "border-foreground/60 bg-foreground/10" : "border-foreground/15 hover:border-foreground/40"
             }`}
           >
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: teamColour(r.team) }} />
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: teamInk(r.team) }} />
             <span className="tabular-nums text-foreground/60">{displayMinute(r.minute, r.period)}</span>
             {name(r.player).split(" ").slice(-1)[0]}
           </button>

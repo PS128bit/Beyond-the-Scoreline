@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { POPULAR, getMatch, modelReport } from "@/lib/data";
 import { STORIES } from "@/content/stories";
-import { teamColour } from "@/lib/teams";
+import { teamInk } from "@/lib/teams";
 import { formatDate } from "@/lib/format";
 import HomeTabs from "@/components/home/HomeTabs";
 import { SeasonBlock } from "@/components/home/FixtureList";
@@ -44,7 +44,7 @@ export default function Home() {
                       {[match.home, match.away].map((t) => (
                         <div key={t} className="flex items-center justify-between">
                           <span className="flex items-center gap-2">
-                            <span className="h-3 w-3 rounded-full" style={{ background: teamColour(t) }} />
+                            <span className="h-3 w-3 rounded-full" style={{ background: teamInk(t) }} />
                             {t}
                           </span>
                           <span className="tabular-nums">{match.score[t]}</span>
@@ -85,7 +85,7 @@ export default function Home() {
                     {[f.home, f.away].map((t, i) => (
                       <div key={t} className="flex items-center justify-between">
                         <span className="flex items-center gap-2">
-                          <span className="h-3 w-3 rounded-full" style={{ background: teamColour(t) }} />
+                          <span className="h-3 w-3 rounded-full" style={{ background: teamInk(t) }} />
                           {t}
                         </span>
                         <span className="tabular-nums">{f.score[i]}</span>

@@ -1,5 +1,5 @@
 import type { Match } from "@/lib/types";
-import { teamColour } from "@/lib/teams";
+import { teamInk } from "@/lib/teams";
 
 const ROWS: { key: keyof Match["stats"][string]; label: string; fmt?: (v: number) => string }[] = [
   { key: "goals", label: "Goals" },
@@ -17,8 +17,8 @@ export default function StatTable({ match }: { match: Match }) {
   return (
     <div className="w-full">
       <div className="mb-3 flex justify-between text-sm font-semibold">
-        <span style={{ color: teamColour(home) }}>{home}</span>
-        <span style={{ color: teamColour(away) }}>{away}</span>
+        <span style={{ color: teamInk(home) }}>{home}</span>
+        <span style={{ color: teamInk(away) }}>{away}</span>
       </div>
       <dl className="space-y-3">
         {ROWS.map(({ key, label, fmt }) => {
@@ -33,8 +33,8 @@ export default function StatTable({ match }: { match: Match }) {
                 <span className="font-semibold">{f(b)}</span>
               </div>
               <div className="mt-1 flex h-1.5 overflow-hidden rounded-full bg-foreground/10" aria-hidden="true">
-                <div style={{ width: `${share * 100}%`, background: teamColour(home) }} />
-                <div style={{ width: `${(1 - share) * 100}%`, background: teamColour(away) }} />
+                <div style={{ width: `${share * 100}%`, background: teamInk(home) }} />
+                <div style={{ width: `${(1 - share) * 100}%`, background: teamInk(away) }} />
               </div>
             </div>
           );
