@@ -2,7 +2,14 @@
 
 import { useState } from "react";
 
-type Props = { videoId: string; start?: number; channel: string; title: string; embed?: boolean };
+type Props = {
+  videoId: string;
+  start?: number;
+  channel: string;
+  title: string;
+  embed?: boolean;
+  official?: { videoId: string; channel: string };
+};
 
 /**
  * A link card to the official highlights on YouTube. FIFA, UEFA and LaLiga switch off
@@ -10,7 +17,7 @@ type Props = { videoId: string; start?: number; channel: string; title: string; 
  * instead of embedding a player that would only show an error. Uploads whose owner does
  * allow it (`embed`) play in-page after a click, with YouTube's own branding and link.
  */
-export default function GoalVideo({ videoId, start, channel, title, embed }: Props) {
+export default function GoalVideo({ videoId, start, channel, title, embed, official }: Props) {
   const [playing, setPlaying] = useState(false);
   const url = `https://www.youtube.com/watch?v=${videoId}${start ? `&t=${start}s` : ""}`;
   if (embed && playing) {
@@ -26,10 +33,23 @@ export default function GoalVideo({ videoId, start, channel, title, embed }: Pro
           />
         </div>
         <p className="mt-2 text-xs text-white/50">
-          Official highlights from {channel}.{" "}
+          {official ? `Uploaded by ${channel}.` : `Official highlights from ${channel}.`}{" "}
           <a className="underline hover:text-white" href={url} target="_blank" rel="noopener noreferrer">
             Open on YouTube
           </a>
+          {official && (
+            <>
+              {" · "}
+              <a
+                className="underline hover:text-white"
+                href={`https://www.youtube.com/watch?v=${official.videoId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Official highlights from {official.channel}
+              </a>
+            </>
+          )}
         </p>
       </div>
     );
@@ -63,8 +83,8 @@ export default function GoalVideo({ videoId, start, channel, title, embed }: Pro
         </span>
       </div>
       <p className="mt-2 text-xs text-white/50">
-        Official highlights from {channel}
-        {start ? "" : " (from the start of the highlights)"}.{embed ? "" : " Opens YouTube in a new tab."}
+        {official ? `Uploaded by ${channel}` : `Official highlights from ${channel}`}
+        {start !== undefined ? "" : " (from the start of the highlights)"}.{embed ? "" : " Opens YouTube in a new tab."}
       </p>
     </a>
   );
