@@ -3,48 +3,147 @@
   "slug": "portugal-spain-2018",
   "title": "Portugal 3–3 Spain",
   "competition": "FIFA World Cup 2018 · Group B",
+  "group": "popular",
   "date": "2018-06-15",
   "home": "Portugal",
   "away": "Spain",
   "score": {
    "Portugal": 3,
    "Spain": 3
-  }
+  },
+  "ronaldo_goals": 3,
+  "ronaldo_rating": 9.0,
+  "penalties": null
  },
  {
   "slug": "ucl-final-2017",
   "title": "Juventus 1–4 Real Madrid",
   "competition": "UEFA Champions League 2016/17 · Final",
+  "group": "popular",
   "date": "2017-06-03",
   "home": "Juventus",
   "away": "Real Madrid",
   "score": {
    "Juventus": 1,
    "Real Madrid": 4
-  }
+  },
+  "ronaldo_goals": 2,
+  "ronaldo_rating": 8.3,
+  "penalties": null
  },
  {
   "slug": "clasico-2012",
   "title": "Barcelona 1–2 Real Madrid",
   "competition": "La Liga 2011/12",
+  "group": "popular",
   "date": "2012-04-21",
   "home": "Barcelona",
   "away": "Real Madrid",
   "score": {
    "Barcelona": 1,
    "Real Madrid": 2
-  }
+  },
+  "ronaldo_goals": 1,
+  "ronaldo_rating": 7.2,
+  "penalties": null
  },
  {
   "slug": "hungary-portugal-2021",
   "title": "Hungary 0–3 Portugal",
   "competition": "UEFA Euro 2020 · Group F",
+  "group": "popular",
   "date": "2021-06-15",
   "home": "Hungary",
   "away": "Portugal",
   "score": {
    "Hungary": 0,
    "Portugal": 3
+  },
+  "ronaldo_goals": 2,
+  "ronaldo_rating": 8.8,
+  "penalties": null
+ },
+ {
+  "slug": "ucl-final-2016",
+  "title": "Real Madrid 1–1 Atlético Madrid",
+  "competition": "UEFA Champions League 2015/16 · Final",
+  "group": "ucl",
+  "date": "2016-05-28",
+  "home": "Real Madrid",
+  "away": "Atlético Madrid",
+  "score": {
+   "Real Madrid": 1,
+   "Atlético Madrid": 1
+  },
+  "ronaldo_goals": 0,
+  "ronaldo_rating": 6.6,
+  "penalties": {
+   "Real Madrid": 5,
+   "Atlético Madrid": 3
   }
+ },
+ {
+  "slug": "ucl-final-2018",
+  "title": "Real Madrid 3–1 Liverpool",
+  "competition": "UEFA Champions League 2017/18 · Final",
+  "group": "ucl",
+  "date": "2018-05-26",
+  "home": "Real Madrid",
+  "away": "Liverpool",
+  "score": {
+   "Real Madrid": 3,
+   "Liverpool": 1
+  },
+  "ronaldo_goals": 0,
+  "ronaldo_rating": 6.0,
+  "penalties": null
+ },
+ {
+  "slug": "portugal-germany-2021",
+  "title": "Portugal 2–4 Germany",
+  "competition": "UEFA Euro 2020 · Group F",
+  "group": "euro",
+  "date": "2021-06-19",
+  "home": "Portugal",
+  "away": "Germany",
+  "score": {
+   "Portugal": 2,
+   "Germany": 4
+  },
+  "ronaldo_goals": 1,
+  "ronaldo_rating": 8.7,
+  "penalties": null
+ },
+ {
+  "slug": "portugal-france-2021",
+  "title": "Portugal 2–2 France",
+  "competition": "UEFA Euro 2020 · Group F",
+  "group": "euro",
+  "date": "2021-06-23",
+  "home": "Portugal",
+  "away": "France",
+  "score": {
+   "Portugal": 2,
+   "France": 2
+  },
+  "ronaldo_goals": 2,
+  "ronaldo_rating": 8.4,
+  "penalties": null
+ },
+ {
+  "slug": "belgium-portugal-2021",
+  "title": "Belgium 1–0 Portugal",
+  "competition": "UEFA Euro 2020 · Round of 16",
+  "group": "euro",
+  "date": "2021-06-27",
+  "home": "Belgium",
+  "away": "Portugal",
+  "score": {
+   "Belgium": 1,
+   "Portugal": 0
+  },
+  "ronaldo_goals": 0,
+  "ronaldo_rating": 6.2,
+  "penalties": null
  }
 ]
