@@ -3,8 +3,7 @@ import type { Fixture, Season } from "@/content/fixtures";
 import { getMatch } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { RatingBadge } from "@/components/RatingCard";
-
-const balls = (n: number) => (n ? "⚽".repeat(n) : "");
+import { Boot, GoalsAssists } from "./Icons";
 
 function ScoreLine({ f }: { f: Fixture }) {
   return (
@@ -19,7 +18,7 @@ function ScoreLine({ f }: { f: Fixture }) {
   );
 }
 
-function KnockoutCard({ f }: { f: Fixture }) {
+export function KnockoutCard({ f }: { f: Fixture }) {
   const data = f.slug ? getMatch(f.slug) : undefined;
   const rating = data?.match.ronaldo.rating?.rating;
   const body = (
@@ -40,13 +39,9 @@ function KnockoutCard({ f }: { f: Fixture }) {
       {f.extra && <p className="mt-1 text-xs text-white/50">{f.extra}</p>}
       <p className="mt-3 flex items-center gap-2 text-sm">
         <span className="text-white/60">Ronaldo</span>
-        {f.ronaldoGoals ? (
-          <span aria-label={`${f.ronaldoGoals} goals`}>{balls(f.ronaldoGoals)}</span>
-        ) : (
-          <span className="text-white/40">no goals</span>
-        )}
+        <GoalsAssists goals={f.ronaldoGoals} assists={f.ronaldoAssists} />
         {rating !== undefined && (
-          <span className="ml-auto flex items-center gap-2 text-xs text-white/50">
+          <span className="ml-auto flex items-center gap-2 whitespace-nowrap text-xs text-white/50">
             our rating <RatingBadge rating={rating} />
           </span>
         )}
@@ -105,7 +100,11 @@ function GroupTable({ fixtures }: { fixtures: Fixture[] }) {
                   {f.note && <span className="block text-xs text-white/50">{f.note}</span>}
                 </td>
                 <td className="whitespace-nowrap px-3 py-2 text-right">
-                  <span aria-label={`${f.ronaldoGoals} goals`}>{balls(f.ronaldoGoals) || <span className="text-white/30">–</span>}</span>
+                  {f.ronaldoGoals || f.ronaldoAssists ? (
+                    <GoalsAssists goals={f.ronaldoGoals} assists={f.ronaldoAssists} />
+                  ) : (
+                    <span className="text-white/30">–</span>
+                  )}
                   {rating !== undefined && (
                     <span className="ml-2">
                       <RatingBadge rating={rating} />
@@ -126,6 +125,7 @@ export function SeasonBlock({ season }: { season: Season }) {
   const ko = season.fixtures.filter((f) => f.phase === "ko");
   const group = season.fixtures.filter((f) => f.phase === "group");
   const goals = season.fixtures.reduce((n, f) => n + f.ronaldoGoals, 0);
+  const assists = season.fixtures.reduce((n, f) => n + f.ronaldoAssists, 0);
   return (
     <section aria-labelledby={`${season.id}-title`} className="border-t border-white/10 pt-10 first:border-t-0 first:pt-0">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -136,7 +136,11 @@ export function SeasonBlock({ season }: { season: Season }) {
           <p className="mt-1 text-white/60">{season.subtitle}</p>
         </div>
         <p className="text-sm text-white/60">
-          Ronaldo: <span className="text-xl font-bold tabular-nums text-white">{goals}</span> goals in {season.fixtures.length} games
+          Ronaldo: <span className="text-xl font-bold tabular-nums text-white">{goals}</span>{" "}
+          <span aria-hidden="true">⚽</span>
+          <span className="sr-only">goals,</span>{" "}
+          <span className="text-xl font-bold tabular-nums text-white">{assists}</span> <Boot />
+          <span className="sr-only">assists</span> in {season.fixtures.length} games
         </p>
       </div>
       {ko.length > 0 && (
