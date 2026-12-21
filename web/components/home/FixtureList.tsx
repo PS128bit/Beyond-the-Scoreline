@@ -146,7 +146,7 @@ export function SeasonBlock({ season }: { season: Season }) {
       {ko.length > 0 && (
         <>
           <h4 className="mt-6 text-xs font-semibold uppercase tracking-wider text-foreground/50">Knockouts</h4>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
             {ko.map((f) => (
               <li key={f.date}>
                 <KnockoutCard f={f} />
