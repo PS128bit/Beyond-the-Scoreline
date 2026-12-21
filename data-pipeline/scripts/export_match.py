@@ -145,6 +145,62 @@ def pass_network(events: pd.DataFrame, lineups: dict, team: str) -> dict:
     return {"until_minute": r(min(cutoff, 95), 1), "nodes": nodes, "edges": edges}
 
 
+ACTIONS = {"Pass", "Carry", "Dribble", "Shot"}
+MAX_ACTIONS = 14
+
+
+def seconds(ts: str) -> float:
+    h, m, sec = ts.split(":")
+    return int(h) * 3600 + int(m) * 60 + float(sec)
+
+
+def three_sixty(match_id: int) -> dict:
+    """360 freeze frames (where every visible player stood) where StatsBomb has them, keyed by event id."""
+    import requests
+    url = f"https://raw.githubusercontent.com/statsbomb/open-data/master/data/three-sixty/{match_id}.json"
+    r = requests.get(url, timeout=60)
+    if r.status_code != 200:
+        return {}
+    return {f["event_uuid"]: f["freeze_frame"] for f in r.json()}
+
+
+def goal_replays(events: pd.DataFrame, shots: pd.DataFrame, frames: dict) -> list[dict]:
+    """The ball's path in the move that led to each goal, timed from the event timestamps.
+
+    StatsBomb stores each event in the acting team's attacking direction, so events by the
+    other team are flipped into the scoring team's frame. Only the scoring team's on-ball
+    actions are kept, and only the last MAX_ACTIONS of a long move.
+    """
+    out = []
+    for g in shots[shots.outcome == "Goal"].itertuples():
+        shot_ev = events[events.id == g.id].iloc[0]
+        seq = events[(events.possession == shot_ev.possession) & (events.period == shot_ev.period)
+                     & (events["index"] <= shot_ev["index"])].sort_values("index")
+        seq = seq[(seq.team == g.team) & seq.type.isin(ACTIONS)].tail(MAX_ACTIONS)
+        t0 = seconds(seq.iloc[0].timestamp)
+        actions = []
+        for e in seq.itertuples():
+            end = {"Pass": getattr(e, "pass_end_location", None), "Carry": getattr(e, "carry_end_location", None),
+                   "Shot": getattr(e, "shot_end_location", None)}.get(e.type)
+            if not isinstance(end, list):
+                end = e.location
+            dur = e.duration if isinstance(e.duration, float) and not np.isnan(e.duration) else 0.4
+            frame = frames.get(e.id)
+            actions.append({
+                "type": e.type, "player": e.player,
+                "t": r(seconds(e.timestamp) - t0, 2), "duration": r(min(max(dur, 0.25), 4), 2),
+                "start": [r(e.location[0], 1), r(e.location[1], 1)],
+                "end": [r(min(end[0], 120.5), 1), r(end[1], 1)],
+                "cross": bool(getattr(e, "pass_cross", False) is True),
+                **({"frame": [[r(p["location"][0], 1), r(p["location"][1], 1), int(p["teammate"]),
+                               int(p.get("keeper", False))] for p in frame]} if frame else {}),
+            })
+        out.append({"shot_id": g.id, "team": g.team, "player": g.player, "minute": int(g.minute),
+                    "second": int(g.second), "period": int(g.period), "shot_type": g.shot_type,
+                    "xg": r(g.xg), "actions": actions})
+    return out
+
+
 def export(meta: dict, model) -> dict:
     mrow = sb.matches(competition_id=meta["competition_id"], season_id=meta["season_id"])
     m = mrow[mrow.match_id == meta["match_id"]].iloc[0]
@@ -215,6 +271,8 @@ def export(meta: dict, model) -> dict:
     (d / "match.json").write_text(json.dumps(match, ensure_ascii=False, allow_nan=False))
     (d / "shots.json").write_text(json.dumps(shots_out, ensure_ascii=False))
     (d / "timeline.json").write_text(json.dumps(timeline(shots, teams, end_minute, goals), ensure_ascii=False))
+    (d / "replays.json").write_text(json.dumps(goal_replays(events, shots, three_sixty(meta["match_id"])),
+                                              ensure_ascii=False, allow_nan=False))
     (d / "passes.json").write_text(json.dumps({t: pass_network(events, lineups, t) for t in teams}, ensure_ascii=False))
     print(f"{meta['slug']}: {len(shots_out)} shots, xG {stats[home]['xg']}–{stats[away]['xg']}, "
           f"score {m.home_score}–{m.away_score}")
