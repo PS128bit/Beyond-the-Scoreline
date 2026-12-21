@@ -20,6 +20,8 @@ import numpy as np
 import pandas as pd
 from statsbombpy import sb
 
+from fetch_training_shots import get_json
+from train_rating import actions as rating_actions, impact as rating_impact, player_minutes, keepers, to_rating
 from xg_features import build_features
 
 warnings.filterwarnings("ignore")  # statsbombpy warns about missing credentials (open data)
@@ -29,15 +31,26 @@ OUT = ROOT / "web" / "public" / "data"
 MODEL = ROOT / "data-pipeline" / "outputs"
 RONALDO = "Cristiano Ronaldo dos Santos Aveiro"
 
+# group: which tab of the site the match sits in
 MATCHES = [
-    {"slug": "portugal-spain-2018", "competition_id": 43, "season_id": 3, "match_id": 7576,
+    {"slug": "portugal-spain-2018", "competition_id": 43, "season_id": 3, "match_id": 7576, "group": "popular",
      "title": "Portugal 3–3 Spain", "competition": "FIFA World Cup 2018 · Group B"},
-    {"slug": "ucl-final-2017", "competition_id": 16, "season_id": 2, "match_id": 18244,
+    {"slug": "ucl-final-2017", "competition_id": 16, "season_id": 2, "match_id": 18244, "group": "popular",
      "title": "Juventus 1–4 Real Madrid", "competition": "UEFA Champions League 2016/17 · Final"},
-    {"slug": "clasico-2012", "competition_id": 11, "season_id": 23, "match_id": 69324,
+    {"slug": "clasico-2012", "competition_id": 11, "season_id": 23, "match_id": 69324, "group": "popular",
      "title": "Barcelona 1–2 Real Madrid", "competition": "La Liga 2011/12"},
-    {"slug": "hungary-portugal-2021", "competition_id": 55, "season_id": 43, "match_id": 3788752,
+    {"slug": "hungary-portugal-2021", "competition_id": 55, "season_id": 43, "match_id": 3788752, "group": "popular",
      "title": "Hungary 0–3 Portugal", "competition": "UEFA Euro 2020 · Group F"},
+    {"slug": "ucl-final-2016", "competition_id": 16, "season_id": 27, "match_id": 18243, "group": "ucl",
+     "title": "Real Madrid 1–1 Atlético Madrid", "competition": "UEFA Champions League 2015/16 · Final"},
+    {"slug": "ucl-final-2018", "competition_id": 16, "season_id": 1, "match_id": 18245, "group": "ucl",
+     "title": "Real Madrid 3–1 Liverpool", "competition": "UEFA Champions League 2017/18 · Final"},
+    {"slug": "portugal-germany-2021", "competition_id": 55, "season_id": 43, "match_id": 3788764, "group": "euro",
+     "title": "Portugal 2–4 Germany", "competition": "UEFA Euro 2020 · Group F"},
+    {"slug": "portugal-france-2021", "competition_id": 55, "season_id": 43, "match_id": 3788773, "group": "euro",
+     "title": "Portugal 2–2 France", "competition": "UEFA Euro 2020 · Group F"},
+    {"slug": "belgium-portugal-2021", "competition_id": 55, "season_id": 43, "match_id": 3794687, "group": "euro",
+     "title": "Belgium 1–0 Portugal", "competition": "UEFA Euro 2020 · Round of 16"},
 ]
 
 
@@ -211,10 +224,36 @@ def goal_replays(events: pd.DataFrame, shots: pd.DataFrame, frames: dict) -> lis
     return out
 
 
+RATING = json.loads((MODEL / "rating_model.json").read_text())
+
+
+def match_ratings(match_id: int, shots: pd.DataFrame, lineups: dict) -> list[dict]:
+    """OUR rating (train_rating.py) for every player who played 45+ minutes, best first."""
+    raw = [e for e in get_json(f"events/{match_id}.json") if e["period"] <= 4]
+    xg_of = dict(zip(shots["id"], shots["xg"]))
+    xt = np.array(RATING["xt"])
+    cuts = [(c["impact"], c["rating"]) for c in RATING["scale"]]
+    mins = player_minutes(raw)
+    gks = keepers(raw)
+    team_of = {p["player_name"]: t for t, ps in lineups.items() for p in ps}
+    out = []
+    for p, v in rating_impact(rating_actions(raw, xg_of), xt).items():
+        if mins.get(p, 0) < 45 or p in gks:
+            continue
+        out.append({"player": p, "team": team_of.get(p), "minutes": int(mins[p]), "rating": to_rating(v["impact"], cuts),
+                    "impact": r(v["impact"]), "parts": {k: r(v.get(k, 0.0)) for k in
+                    ("shooting", "creating", "progression", "losses", "defending")}})
+    return sorted(out, key=lambda x: -x["impact"])
+
+
 def export(meta: dict, model) -> dict:
     mrow = sb.matches(competition_id=meta["competition_id"], season_id=meta["season_id"])
     m = mrow[mrow.match_id == meta["match_id"]].iloc[0]
     events = sb.events(match_id=meta["match_id"])
+    # a penalty shoot-out (period 5) is kept apart: it isn't open play, so no xG, timeline or rating
+    pens = events[(events.period == 5) & (events.type == "Shot")].sort_values("index")
+    shootout = [{"team": p.team, "player": p.player, "scored": p.shot_outcome == "Goal"} for p in pens.itertuples()]
+    events = events[events.period <= 4]
     lineups_df = sb.lineups(match_id=meta["match_id"])
     lineups = {t: df.to_dict("records") for t, df in lineups_df.items()}
     home, away = m.home_team, m.away_team
@@ -252,8 +291,11 @@ def export(meta: dict, model) -> dict:
     for t in teams:
         stats[t]["possession"] = r(poss.get(t, 0) / poss.sum() * 100, 1)
 
+    ratings = match_ratings(meta["match_id"], shots, lineups)
+    cr_rating = next((x for x in ratings if x["player"] == RONALDO), None)
+
     match = {
-        **{k: meta[k] for k in ("slug", "title", "competition")},
+        **{k: meta[k] for k in ("slug", "title", "competition", "group")},
         "date": str(m.match_date), "kickoff": str(m.kick_off), "stadium": m.get("stadium"),
         "referee": m.get("referee"), "home": home, "away": away,
         "score": {home: int(m.home_score), away: int(m.away_score)},
@@ -261,7 +303,9 @@ def export(meta: dict, model) -> dict:
         "goals": goals, "stats": stats,
         "ronaldo": {"team": cr.team.iloc[0] if len(cr) else None, "shots": int(len(cr)),
                     "goals": int((cr.outcome == "Goal").sum()), "xg": r(cr.xg.sum(), 2),
-                    "passes": int(len(cr_passes))},
+                    "passes": int(len(cr_passes)), "rating": cr_rating},
+        "ratings": ratings[:5],
+        "shootout": shootout,
     }
 
     shots_out = [{
@@ -286,7 +330,10 @@ def export(meta: dict, model) -> dict:
     (d / "passes.json").write_text(json.dumps({t: pass_network(events, lineups, t) for t in teams}, ensure_ascii=False))
     print(f"{meta['slug']}: {len(shots_out)} shots, xG {stats[home]['xg']}–{stats[away]['xg']}, "
           f"score {m.home_score}–{m.away_score}")
-    return {k: match[k] for k in ("slug", "title", "competition", "date", "home", "away", "score")}
+    return {**{k: match[k] for k in ("slug", "title", "competition", "group", "date", "home", "away", "score")},
+            "ronaldo_goals": match["ronaldo"]["goals"],
+            "ronaldo_rating": cr_rating["rating"] if cr_rating else None,
+            "penalties": {t: sum(p["scored"] for p in shootout if p["team"] == t) for t in teams} if shootout else None}
 
 
 def main() -> None:
@@ -295,6 +342,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "matches.json").write_text(json.dumps(index, ensure_ascii=False, indent=1))
     report = json.loads((MODEL / "xg_report.json").read_text())
+    report["rating"] = {k: RATING[k] for k in ("scale", "player_matches", "matches", "weights")}
     (OUT / "model.json").write_text(json.dumps(report, indent=1))
 
 

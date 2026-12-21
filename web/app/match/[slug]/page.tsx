@@ -10,6 +10,7 @@ import Story from "@/components/Story";
 import StatTable from "@/components/StatTable";
 import Method from "@/components/Method";
 import GoalGallery from "@/components/GoalGallery";
+import RatingCard from "@/components/RatingCard";
 
 export function generateStaticParams() {
   return SLUGS.map((slug) => ({ slug }));
@@ -36,14 +37,19 @@ async function MatchContent({ params }: { params: PageProps<"/match/[slug]">["pa
   const story = STORIES[slug];
   if (!data || !story) notFound();
   const { match } = data;
-  const index = SLUGS.indexOf(slug as (typeof SLUGS)[number]);
-  const next = SLUGS[(index + 1) % SLUGS.length];
+  // "next" stays within the same tab of the home page
+  const group = SLUGS.filter((s) => getMatch(s)!.match.group === match.group);
+  const next = group[(group.indexOf(slug as (typeof SLUGS)[number]) + 1) % group.length];
+  const home = match.group === "popular" ? "/" : `/#${match.group}`;
+  const pens = match.shootout.length
+    ? [match.home, match.away].map((t) => match.shootout.filter((k) => k.team === t && k.scored).length)
+    : null;
 
   return (
     <main>
       {/* 1. Hero */}
       <header className="flex min-h-[88svh] flex-col justify-end px-5 pb-14 pt-6 md:px-16">
-        <Link href="/" className="mb-auto text-sm text-white/60 hover:text-white">
+        <Link href={home} className="mb-auto text-sm text-white/60 hover:text-white">
           ← All matches
         </Link>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
@@ -59,6 +65,11 @@ async function MatchContent({ params }: { params: PageProps<"/match/[slug]">["pa
             </span>
           ))}
         </h1>
+        {pens && (
+          <p className="mt-3 text-lg font-semibold text-white/70">
+            {pens[0] > pens[1] ? match.home : match.away} won {Math.max(...pens)}–{Math.min(...pens)} on penalties
+          </p>
+        )}
         <p className="mt-6 max-w-xl text-2xl font-semibold leading-snug">{story.hook}</p>
         <p className="mt-4 max-w-xl leading-relaxed text-white/70">{story.intro}</p>
         <p className="mt-6 text-sm text-white/50">
@@ -74,6 +85,9 @@ async function MatchContent({ params }: { params: PageProps<"/match/[slug]">["pa
 
       {/* Goal replays */}
       <GoalGallery data={data} />
+
+      {/* Our rating */}
+      <RatingCard match={match} />
 
       {/* Full-time numbers */}
       <section className="mx-auto max-w-2xl px-5 py-16">
@@ -91,7 +105,7 @@ async function MatchContent({ params }: { params: PageProps<"/match/[slug]">["pa
       <Method />
 
       <nav className="mx-auto flex max-w-2xl justify-between px-5 pb-16 text-sm font-semibold">
-        <Link href="/" className="text-white/60 hover:text-white">
+        <Link href={home} className="text-white/60 hover:text-white">
           ← All matches
         </Link>
         <Link href={`/match/${next}`} className="text-[var(--accent)] hover:underline">

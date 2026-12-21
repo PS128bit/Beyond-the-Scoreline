@@ -29,6 +29,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, SplineTransformer, StandardScaler
 from xgboost import XGBClassifier
 
+from fetch_training_shots import STORY_MATCH_IDS
 from xg_features import BOOLEAN, CATEGORICAL, NUMERIC, build_features
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,6 +73,7 @@ def metrics(y, p) -> dict:
 
 def main() -> None:
     raw = pd.read_parquet(OUT / "training_shots.parquet")
+    raw = raw[~raw.match_id.isin(STORY_MATCH_IDS)]  # in case the parquet predates a new story match
     raw = raw[raw.shot_type != "Corner"]  # 16 direct corner shots, too rare to learn from
     pens = raw[raw.shot_type == "Penalty"]
     shots = raw[raw.shot_type != "Penalty"].reset_index(drop=True)

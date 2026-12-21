@@ -62,7 +62,25 @@ export type Match = {
   lineups: Record<string, Player[]>;
   goals: Goal[];
   stats: Record<string, TeamStats>;
-  ronaldo: { team: string; shots: number; goals: number; xg: number; passes: number };
+  ronaldo: { team: string; shots: number; goals: number; xg: number; passes: number; rating: PlayerRating | null };
+  /** which tab of the site the match sits in */
+  group: "popular" | "ucl" | "euro";
+  /** our rating's top five players in the match */
+  ratings: PlayerRating[];
+  /** penalty shoot-out kicks in order, empty when there wasn't one */
+  shootout: { team: string; player: string; scored: boolean }[];
+};
+
+export type RatingPart = "shooting" | "creating" | "progression" | "losses" | "defending";
+
+/** OUR 0-10 match rating (data-pipeline/scripts/train_rating.py) */
+export type PlayerRating = {
+  player: string;
+  team: string;
+  minutes: number;
+  rating: number;
+  impact: number;
+  parts: Record<RatingPart, number>;
 };
 
 export type Timeline = {
@@ -104,6 +122,11 @@ export type ModelReport = {
   chosen_model: string;
   models: Record<string, { log_loss: number; brier: number; roc_auc: number; corr_with_statsbomb: number }>;
   benchmark_statsbomb_xg: { log_loss: number; brier: number; roc_auc: number };
+  rating: {
+    scale: { percentile: number; impact: number; rating: number }[];
+    player_matches: number;
+    matches: number;
+  };
 };
 
 export type ReplayAction = {

@@ -10,6 +10,8 @@ StatsBomb open data and **an expected-goals (xG) model trained for this project*
 | Barcelona 1–2 Real Madrid | La Liga, April 2012 |
 | Hungary 0–3 Portugal | Euro 2020 |
 
+Plus tabs for the Champions League three-peat (2015/16–2017/18) and the Euros (2016, 2020). The 2016 and 2018 UCL finals and Portugal's other Euro 2020 games have full stories; games outside the free data are fact cards.
+
 ## How it fits together
 
 ```
@@ -17,12 +19,14 @@ data-pipeline/  (Python, runs on your laptop)
   scripts/fetch_training_shots.py   download ~2,500 matches, pull out every shot
   scripts/xg_features.py            distance, angle, freeze-frame features ...
   scripts/train_xg.py               train + evaluate our xG model (logistic vs XGBoost)
-  scripts/export_match.py           score the 4 matches, write JSON for the site
+  scripts/train_rating.py           our 0-10 match rating (expected threat + action values)
+  scripts/export_match.py           score the story matches, write JSON for the site
   notebooks/01_explore_match.ipynb  shot maps and xG timelines for each match
   notebooks/02_xg_model.ipynb       the model walkthrough
 web/            (Next.js + D3 + Scrollama + Tailwind, deployed on Vercel)
   public/data/<match>/              match.json, shots.json, timeline.json, passes.json
   content/stories.ts                the written story steps
+  content/fixtures.ts               fact cards: UCL 2015/16-2017/18 and Euro 2016/2020 games
   components/                       Pitch, ShotMap layers, XgTimeline, PassNetwork, Story
 ```
 
@@ -60,6 +64,7 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -r requirements.txt
 python scripts/fetch_training_shots.py   # ~7 GB download into cache/, first run only
 python scripts/train_xg.py
+python scripts/train_rating.py
 python scripts/export_match.py
 
 # site
