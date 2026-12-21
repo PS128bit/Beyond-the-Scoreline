@@ -49,7 +49,7 @@ async function MatchContent({ params }: { params: PageProps<"/match/[slug]">["pa
     <main>
       {/* 1. Hero */}
       <header className="flex min-h-[88svh] flex-col justify-end px-5 pb-14 pt-6 md:px-16">
-        <Link href={home} className="mb-auto text-sm text-white/60 hover:text-white">
+        <Link href={home} className="mb-auto text-sm text-foreground/60 hover:text-foreground">
           ← All matches
         </Link>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
@@ -66,16 +66,16 @@ async function MatchContent({ params }: { params: PageProps<"/match/[slug]">["pa
           ))}
         </h1>
         {pens && (
-          <p className="mt-3 text-lg font-semibold text-white/70">
+          <p className="mt-3 text-lg font-semibold text-foreground/70">
             {pens[0] > pens[1] ? match.home : match.away} won {Math.max(...pens)}–{Math.min(...pens)} on penalties
           </p>
         )}
         <p className="mt-6 max-w-xl text-2xl font-semibold leading-snug">{story.hook}</p>
-        <p className="mt-4 max-w-xl leading-relaxed text-white/70">{story.intro}</p>
-        <p className="mt-6 text-sm text-white/50">
+        <p className="mt-4 max-w-xl leading-relaxed text-foreground/70">{story.intro}</p>
+        <p className="mt-6 text-sm text-foreground/50">
           {formatDate(match.date)} · {story.kicker}
         </p>
-        <p className="mt-10 animate-bounce text-sm text-white/40" aria-hidden="true">
+        <p className="mt-10 animate-bounce text-sm text-foreground/40" aria-hidden="true">
           Scroll ↓
         </p>
       </header>
@@ -92,7 +92,7 @@ async function MatchContent({ params }: { params: PageProps<"/match/[slug]">["pa
       {/* Full-time numbers */}
       <section className="mx-auto max-w-2xl px-5 py-16">
         <h2 className="text-2xl font-bold">The numbers</h2>
-        <p className="mt-2 text-white/60">
+        <p className="mt-2 text-foreground/60">
           Ronaldo: {match.ronaldo.shots} shots, {match.ronaldo.xg.toFixed(2)} xG, {match.ronaldo.goals}{" "}
           {match.ronaldo.goals === 1 ? "goal" : "goals"}.
         </p>
@@ -105,7 +105,7 @@ async function MatchContent({ params }: { params: PageProps<"/match/[slug]">["pa
       <Method />
 
       <nav className="mx-auto flex max-w-2xl justify-between px-5 pb-16 text-sm font-semibold">
-        <Link href={home} className="text-white/60 hover:text-white">
+        <Link href={home} className="text-foreground/60 hover:text-foreground">
           ← All matches
         </Link>
         <Link href={`/match/${next}`} className="text-[var(--accent)] hover:underline">

@@ -43,17 +43,17 @@ function StepCard({ step, index, active, ref }: { step: Step; index: number; act
   return (
     <div ref={ref} className="mx-4 my-[45svh] first:mt-[10svh] md:mx-10 md:my-[60svh]">
       <article
-        className={`rounded-2xl border border-white/10 bg-[var(--card)]/95 p-5 shadow-2xl backdrop-blur transition-opacity duration-500 md:p-6 ${
+        className={`rounded-2xl border border-foreground/10 bg-[var(--card)]/95 p-5 shadow-2xl backdrop-blur transition-opacity duration-500 md:p-6 ${
           active ? "opacity-100" : "opacity-40"
         }`}
       >
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/40">Step {index + 1}</p>
+        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/40">Step {index + 1}</p>
         <h3 className="text-lg font-bold leading-snug md:text-xl">{step.title}</h3>
-        <p className="mt-2 text-[15px] leading-relaxed text-white/80">{step.body}</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-foreground/80">{step.body}</p>
         {step.stat && (
-          <p className="mt-4 flex items-baseline gap-2 border-t border-white/10 pt-3">
+          <p className="mt-4 flex items-baseline gap-2 border-t border-foreground/10 pt-3">
             <span className="text-3xl font-black tabular-nums text-[var(--accent)]">{step.stat.value}</span>
-            <span className="text-sm text-white/60">{step.stat.label}</span>
+            <span className="text-sm text-foreground/60">{step.stat.label}</span>
           </p>
         )}
       </article>

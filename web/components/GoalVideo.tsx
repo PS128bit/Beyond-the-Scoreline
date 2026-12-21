@@ -23,7 +23,7 @@ export default function GoalVideo({ videoId, start, channel, title, embed, offic
   if (embed && playing) {
     return (
       <div className="self-start">
-        <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black">
+        <div className="relative aspect-video overflow-hidden rounded-2xl border border-foreground/10 bg-black">
           <iframe
             className="absolute inset-0 h-full w-full"
             src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&start=${start ?? 0}`}
@@ -32,16 +32,16 @@ export default function GoalVideo({ videoId, start, channel, title, embed, offic
             allowFullScreen
           />
         </div>
-        <p className="mt-2 text-xs text-white/50">
+        <p className="mt-2 text-xs text-foreground/50">
           {official ? `Uploaded by ${channel}.` : `Official highlights from ${channel}.`}{" "}
-          <a className="underline hover:text-white" href={url} target="_blank" rel="noopener noreferrer">
+          <a className="underline hover:text-foreground" href={url} target="_blank" rel="noopener noreferrer">
             Open on YouTube
           </a>
           {official && (
             <>
               {" · "}
               <a
-                className="underline hover:text-white"
+                className="underline hover:text-foreground"
                 href={`https://www.youtube.com/watch?v=${official.videoId}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -68,7 +68,7 @@ export default function GoalVideo({ videoId, start, channel, title, embed, offic
       className="group block self-start focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
       aria-label={`Watch the real goal on YouTube: ${title} (opens in a new tab)`}
     >
-      <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black">
+      <div className="relative aspect-video overflow-hidden rounded-2xl border border-foreground/10 bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
@@ -77,12 +77,12 @@ export default function GoalVideo({ videoId, start, channel, title, embed, offic
           className="absolute inset-0 h-full w-full object-cover opacity-60 transition group-hover:opacity-85"
         />
         <span className="absolute inset-0 flex items-center justify-center">
-          <span className="flex min-h-11 items-center gap-2 rounded-full bg-black/75 px-5 font-semibold backdrop-blur transition group-hover:bg-[#ff0033]">
+          <span className="flex min-h-11 items-center gap-2 rounded-full bg-black/75 px-5 font-semibold text-white backdrop-blur transition group-hover:bg-[#ff0033]">
             ▶ Watch the real goal{embed ? "" : " on YouTube"}
           </span>
         </span>
       </div>
-      <p className="mt-2 text-xs text-white/50">
+      <p className="mt-2 text-xs text-foreground/50">
         {official ? `Uploaded by ${channel}` : `Official highlights from ${channel}`}
         {start !== undefined ? "" : " (from the start of the highlights)"}.{embed ? "" : " Opens YouTube in a new tab."}
       </p>
