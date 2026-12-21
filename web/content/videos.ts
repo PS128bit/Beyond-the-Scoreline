@@ -13,14 +13,14 @@ export type MatchVideo = {
 };
 
 export const VIDEOS: Record<string, MatchVideo | undefined> = {
-  // FIFA's own channel
+  // FIFA's own channel (FIFA blocks playback on other sites, so this is a link card)
   "portugal-spain-2018": { videoId: "eLJ5MoSPjVE", channel: "FIFA", goals: [] },
-  // UEFA's own channel
-  "ucl-final-2017": { videoId: "Rtsp6KrRE8I", channel: "UEFA", goals: [] },
-  // LaLiga's own channel
-  "clasico-2012": { videoId: "YaM9BOo--CM", channel: "LALIGA EA SPORTS", goals: [] },
-  // BBC Sport held the UK broadcast rights for Euro 2020
-  "hungary-portugal-2021": { videoId: "m0dwTj6mmNU", channel: "BBC Sport", goals: [] },
+  // Real Madrid's own channel: the one official upload we have seen play in-page
+  "ucl-final-2017": { videoId: "G4vcAxJA0-8", channel: "Real Madrid", embed: true, goals: [] },
+  // LaLiga's own channel, the 21 April 2012 match (matchday 35); LaLiga blocks embedding
+  "clasico-2012": { videoId: "hY1IpOJpbO0", channel: "LALIGA EA SPORTS", goals: [] },
+  // UEFA's own "all 142 goals of EURO 2020" (no official single-match upload is viewable worldwide)
+  "hungary-portugal-2021": { videoId: "JJydBns9ZvM", channel: "UEFA", goals: [] },
 };
 
 export function videoStart(slug: string, minute: number, player: string): number | undefined {
