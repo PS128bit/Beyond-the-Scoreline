@@ -1,0 +1,50 @@
+[
+ {
+  "slug": "portugal-spain-2018",
+  "title": "Portugal 3–3 Spain",
+  "competition": "FIFA World Cup 2018 · Group B",
+  "date": "2018-06-15",
+  "home": "Portugal",
+  "away": "Spain",
+  "score": {
+   "Portugal": 3,
+   "Spain": 3
+  }
+ },
+ {
+  "slug": "ucl-final-2017",
+  "title": "Juventus 1–4 Real Madrid",
+  "competition": "UEFA Champions League 2016/17 · Final",
+  "date": "2017-06-03",
+  "home": "Juventus",
+  "away": "Real Madrid",
+  "score": {
+   "Juventus": 1,
+   "Real Madrid": 4
+  }
+ },
+ {
+  "slug": "clasico-2012",
+  "title": "Barcelona 1–2 Real Madrid",
+  "competition": "La Liga 2011/12",
+  "date": "2012-04-21",
+  "home": "Barcelona",
+  "away": "Real Madrid",
+  "score": {
+   "Barcelona": 1,
+   "Real Madrid": 2
+  }
+ },
+ {
+  "slug": "hungary-portugal-2021",
+  "title": "Hungary 0–3 Portugal",
+  "competition": "UEFA Euro 2020 · Group F",
+  "date": "2021-06-15",
+  "home": "Hungary",
+  "away": "Portugal",
+  "score": {
+   "Hungary": 0,
+   "Portugal": 3
+  }
+ }
+]
