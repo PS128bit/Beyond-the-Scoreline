@@ -1,0 +1,106 @@
+export type Shot = {
+  id: string;
+  minute: number;
+  second: number;
+  period: number;
+  team: string;
+  player: string;
+  location: [number, number];
+  end_location: number[] | null;
+  xg: number;
+  outcome: string;
+  body_part: string;
+  shot_type: string;
+  technique: string;
+  assist: string | null;
+  distance: number;
+  blockers: number;
+  /** [x, y, isTeammate, isKeeper] */
+  freeze_frame: [number, number, number, number][];
+};
+
+export type Player = {
+  name: string;
+  nickname: string;
+  jersey: number;
+  starter: boolean;
+  position: string | null;
+};
+
+export type Goal = {
+  minute: number;
+  second: number;
+  period: number;
+  team: string;
+  player: string;
+  type: string;
+  own_goal: boolean;
+};
+
+export type TeamStats = {
+  goals: number;
+  xg: number;
+  shots: number;
+  on_target: number;
+  passes: number;
+  pass_accuracy: number;
+  possession: number;
+};
+
+export type Match = {
+  slug: string;
+  title: string;
+  competition: string;
+  date: string;
+  kickoff: string;
+  stadium: string | null;
+  referee: string | null;
+  home: string;
+  away: string;
+  score: Record<string, number>;
+  formations: Record<string, string | null>;
+  lineups: Record<string, Player[]>;
+  goals: Goal[];
+  stats: Record<string, TeamStats>;
+  ronaldo: { team: string; shots: number; goals: number; xg: number; passes: number };
+};
+
+export type Timeline = {
+  end_minute: number;
+  series: Record<string, { minute: number; xg: number }[]>;
+  goals: { minute: number; team: string; player: string; type: string }[];
+};
+
+export type PassNode = {
+  player: string;
+  nickname: string;
+  jersey: number;
+  position: string;
+  x: number;
+  y: number;
+  passes: number;
+};
+export type PassNet = {
+  until_minute: number;
+  nodes: PassNode[];
+  edges: { from: string; to: string; count: number }[];
+};
+
+export type MatchData = {
+  match: Match;
+  shots: Shot[];
+  timeline: Timeline;
+  passes: Record<string, PassNet>;
+};
+
+export type ModelReport = {
+  training_matches: number;
+  non_penalty_shots: number;
+  train_shots: number;
+  test_shots: number;
+  penalties: number;
+  penalty_xg: number;
+  chosen_model: string;
+  models: Record<string, { log_loss: number; brier: number; roc_auc: number; corr_with_statsbomb: number }>;
+  benchmark_statsbomb_xg: { log_loss: number; brier: number; roc_auc: number };
+};

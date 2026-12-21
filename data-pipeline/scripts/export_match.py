@@ -41,6 +41,11 @@ MATCHES = [
 ]
 
 
+def nick(p: dict) -> str:
+    n = p.get("player_nickname")
+    return n if isinstance(n, str) and n else p["player_name"]
+
+
 def r(v, n=3):
     return None if v is None or (isinstance(v, float) and np.isnan(v)) else round(float(v), n)
 
@@ -132,7 +137,7 @@ def pass_network(events: pd.DataFrame, lineups: dict, team: str) -> dict:
         if not len(mine):
             continue
         loc = np.array(mine.location.tolist())
-        nodes.append({"player": p["player_name"], "nickname": p.get("player_nickname") or p["player_name"],
+        nodes.append({"player": p["player_name"], "nickname": nick(p),
                       "jersey": p["jersey_number"], "position": p["positions"][0]["position"],
                       "x": r(loc[:, 0].mean(), 1), "y": r(loc[:, 1].mean(), 1), "passes": int(len(mine))})
     pairs = done[done.pass_recipient.isin(names)].groupby(["player", "pass_recipient"]).size()
@@ -162,7 +167,7 @@ def export(meta: dict, model) -> dict:
         out = []
         for p in lineups[t]:
             starter = any(pos.get("start_reason") == "Starting XI" for pos in p["positions"])
-            out.append({"name": p["player_name"], "nickname": p.get("player_nickname") or p["player_name"],
+            out.append({"name": p["player_name"], "nickname": nick(p),
                         "jersey": p["jersey_number"], "starter": starter,
                         "position": p["positions"][0]["position"] if p["positions"] else None})
         return out
@@ -207,7 +212,7 @@ def export(meta: dict, model) -> dict:
 
     d = OUT / meta["slug"]
     d.mkdir(parents=True, exist_ok=True)
-    (d / "match.json").write_text(json.dumps(match, ensure_ascii=False))
+    (d / "match.json").write_text(json.dumps(match, ensure_ascii=False, allow_nan=False))
     (d / "shots.json").write_text(json.dumps(shots_out, ensure_ascii=False))
     (d / "timeline.json").write_text(json.dumps(timeline(shots, teams, end_minute, goals), ensure_ascii=False))
     (d / "passes.json").write_text(json.dumps({t: pass_network(events, lineups, t) for t in teams}, ensure_ascii=False))
