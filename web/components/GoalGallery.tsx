@@ -69,6 +69,7 @@ export default function GoalGallery({ data }: { data: MatchData }) {
           key={replay.shot_id}
           videoId={video.videoId}
           channel={video.channel}
+          embed={video.embed}
           start={videoStart(match.slug, replay.minute, replay.player)}
           title={`${name(replay.player)}, ${displayMinute(replay.minute, replay.period)}, ${match.title}`}
         />

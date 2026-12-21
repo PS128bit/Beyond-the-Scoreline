@@ -2,52 +2,70 @@
 
 import { useState } from "react";
 
-type Props = { videoId: string; start?: number; channel: string; title: string };
+type Props = { videoId: string; start?: number; channel: string; title: string; embed?: boolean };
 
 /**
- * The official highlights, embedded from YouTube. Nothing loads from YouTube until the
- * viewer presses play (privacy-friendly and keeps the page fast).
+ * A link card to the official highlights on YouTube. FIFA, UEFA and LaLiga switch off
+ * playback on other websites, so we link out (opening at the goal when we know the time)
+ * instead of embedding a player that would only show an error. Uploads whose owner does
+ * allow it (`embed`) play in-page after a click, with YouTube's own branding and link.
  */
-export default function GoalVideo({ videoId, start = 0, channel, title }: Props) {
-  const [on, setOn] = useState(false);
+export default function GoalVideo({ videoId, start, channel, title, embed }: Props) {
+  const [playing, setPlaying] = useState(false);
   const url = `https://www.youtube.com/watch?v=${videoId}${start ? `&t=${start}s` : ""}`;
-  return (
-    <figure className="w-full">
-      <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black">
-        {on ? (
+  if (embed && playing) {
+    return (
+      <div className="self-start">
+        <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black">
           <iframe
             className="absolute inset-0 h-full w-full"
-            src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&start=${start}`}
+            src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&start=${start ?? 0}`}
             title={title}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
           />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setOn(true)}
-            className="group absolute inset-0 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-            aria-label={`Play the real goal: ${title}`}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
-              alt=""
-              onError={(e) => (e.currentTarget.style.display = "none")}
-              className="absolute inset-0 h-full w-full object-cover opacity-60 transition group-hover:opacity-80"
-            />
-            <span className="relative flex min-h-11 items-center gap-2 rounded-full bg-black/70 px-5 font-semibold backdrop-blur">
-              ▶ Watch the real goal
-            </span>
-          </button>
-        )}
+        </div>
+        <p className="mt-2 text-xs text-white/50">
+          Official highlights from {channel}.{" "}
+          <a className="underline hover:text-white" href={url} target="_blank" rel="noopener noreferrer">
+            Open on YouTube
+          </a>
+        </p>
       </div>
-      <figcaption className="mt-2 text-xs text-white/50">
-        Official highlights from {channel} on YouTube{start ? "" : ", from the start of the highlights"}.{" "}
-        <a className="underline hover:text-white" href={url} target="_blank" rel="noopener noreferrer">
-          Open on YouTube
-        </a>
-      </figcaption>
-    </figure>
+    );
+  }
+  return (
+    <a
+      onClick={(e) => {
+        if (embed) {
+          e.preventDefault();
+          setPlaying(true);
+        }
+      }}
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group block self-start focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+      aria-label={`Watch the real goal on YouTube: ${title} (opens in a new tab)`}
+    >
+      <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover opacity-60 transition group-hover:opacity-85"
+        />
+        <span className="absolute inset-0 flex items-center justify-center">
+          <span className="flex min-h-11 items-center gap-2 rounded-full bg-black/75 px-5 font-semibold backdrop-blur transition group-hover:bg-[#ff0033]">
+            ▶ Watch the real goal{embed ? "" : " on YouTube"}
+          </span>
+        </span>
+      </div>
+      <p className="mt-2 text-xs text-white/50">
+        Official highlights from {channel}
+        {start ? "" : " (from the start of the highlights)"}.{embed ? "" : " Opens YouTube in a new tab."}
+      </p>
+    </a>
   );
 }
