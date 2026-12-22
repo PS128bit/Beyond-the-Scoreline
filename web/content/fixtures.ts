@@ -129,4 +129,5 @@ export const SOURCES = [
   { label: "UEFA match reports", href: "https://www.uefa.com/uefachampionsleague/history/" },
   { label: "Portugal at the European Championship (Wikipedia)", href: "https://en.wikipedia.org/wiki/Portugal_at_the_UEFA_European_Championship" },
   { label: "FBref match logs (assists)", href: "https://fbref.com/en/players/dea698d9/Cristiano-Ronaldo" },
+  { label: "WhoScored (Ronaldo's ratings, numbers and actions)", href: "https://www.whoscored.com/Players/5583/Show/Cristiano-Ronaldo" },
 ];
