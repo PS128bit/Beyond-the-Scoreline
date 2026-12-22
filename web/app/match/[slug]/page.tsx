@@ -90,13 +90,14 @@ async function MatchContent({
             {match.competition}
           </p>
           <ViewTransition name={`score-${slug}`} share="morph" default="none">
-            <h1 className="mt-5 flex w-fit flex-col gap-3 text-5xl font-black leading-none tracking-tight md:text-7xl">
+            <h1 className="mt-5 flex w-full flex-col gap-3 text-[clamp(1.5rem,7vw,3rem)] font-black leading-[0.95] tracking-tight sm:text-5xl md:w-fit md:text-7xl">
               {[match.home, match.away].map((t) => (
-                <span key={t} className="flex items-center gap-4 md:gap-6">
-                  <Badge team={t} size={64} />
-                  <span>{t}</span>
+                <span key={t} className="flex items-center gap-3 sm:gap-4 md:gap-6">
+                  <Badge team={t} size={44} className="sm:hidden" />
+                  <Badge team={t} size={64} className="max-sm:hidden" />
+                  <span className="min-w-0 text-balance">{t}</span>
                   <span
-                    className="ml-auto pl-6 tabular-nums"
+                    className="ml-auto pl-3 tabular-nums sm:pl-6"
                     style={{ color: teamInk(t) }}
                   >
                     {match.score[t]}
