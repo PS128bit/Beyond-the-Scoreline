@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { BallIcon, CupIcon, TrophyIcon } from "./TabIcons";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export type TabId = "popular" | "ucl" | "euro";
 const TABS: { id: TabId; label: string; sub: string; Icon: typeof BallIcon }[] = [
-  { id: "popular", label: "Popular matches", sub: "His most famous nights", Icon: BallIcon },
-  { id: "ucl", label: "UCL three-peat", sub: "Real Madrid, 2015/16 to 2017/18", Icon: CupIcon },
+  { id: "popular", label: "Popular", sub: "His most famous nights", Icon: BallIcon },
+  { id: "ucl", label: "UCL three-peat", sub: "Real Madrid, 2016 to 2018", Icon: CupIcon },
   { id: "euro", label: "Euros", sub: "Portugal, 2016 and 2020", Icon: TrophyIcon },
 ];
 
@@ -19,22 +21,20 @@ const current = (): TabId => {
   return TABS.some((t) => t.id === h) ? (h as TabId) : "popular";
 };
 
-// Rail geometry, shared by the buttons and the sliding gold marker.
-const ITEM = 3.25; // rem, button height on phones
-const ITEM_MD = 3.5; // rem, from tablet width up
-const GAP = 0.25; // rem
-
 /**
- * The home page's collections as an icon rail on the left. It shows icons only, and expands to
- * show names and a line of detail when a mouse moves over it, a keyboard focuses it, or a finger
- * taps it (the first tap on a closed rail only opens it, so nothing changes by surprise).
- * The open tab lives in the URL hash (/#ucl), so it can be linked to.
+ * The home page's collections in a full-height bar on the left edge. Closed, it shows three
+ * big icons; it slides open over the page when a mouse moves onto it, a keyboard focuses it,
+ * or a finger taps it, showing each name and a line of detail. Switching collections morphs:
+ * the gold tile glides to the new icon while the content slides across. The light/dark switch
+ * sits at the foot of the bar, apart from the collections.
+ * On phones the same icons sit in a dock at the bottom of the screen.
+ * The open collection lives in the URL hash (/#ucl), so it can be linked to.
  */
 export default function HomeTabs({ panels }: { panels: Record<TabId, ReactNode> }) {
   const tab = useSyncExternalStore(subscribe, current, () => "popular" as TabId);
   const index = TABS.findIndex((t) => t.id === tab);
   const [expanded, setExpanded] = useState(false);
-  const rail = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const swallowClick = useRef(false);
 
@@ -42,16 +42,25 @@ export default function HomeTabs({ panels }: { panels: Record<TabId, ReactNode> 
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setExpanded(false), ms);
   };
+
   const open = (id: TabId) => {
-    history.replaceState(null, "", id === "popular" ? window.location.pathname : `#${id}`);
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    if (id === tab) return;
+    const dir = TABS.findIndex((t) => t.id === id) > index ? "down" : "up";
+    const swap = () => {
+      history.replaceState(null, "", id === "popular" ? window.location.pathname : `#${id}`);
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    };
+    // Morph between collections where the browser can; otherwise just switch.
+    const doc = document as Document & { startViewTransition?: (o: unknown) => unknown };
+    if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
+    document.documentElement.setAttribute("data-tab-dir", dir);
+    doc.startViewTransition(() => flushSync(swap));
   };
 
-  // A tap anywhere else closes an open rail.
   useEffect(() => {
     if (!expanded) return;
     const away = (e: PointerEvent) => {
-      if (!rail.current?.contains(e.target as Node)) setExpanded(false);
+      if (!bar.current?.contains(e.target as Node)) setExpanded(false);
     };
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
@@ -69,115 +78,138 @@ export default function HomeTabs({ panels }: { panels: Record<TabId, ReactNode> 
     document.getElementById(`tab-${next}`)?.focus();
   };
 
-  const active = TABS[index];
-
-  return (
-    <div className="mt-10 grid grid-cols-[3.25rem_1fr] gap-3 md:mt-14 md:grid-cols-[3.5rem_1fr] md:gap-10">
-      <div className="sticky top-4 z-30 self-start md:top-8">
-        <div
-          ref={rail}
-          onPointerEnter={(e) => e.pointerType === "mouse" && (clearTimeout(timer.current), setExpanded(true))}
-          onPointerLeave={(e) => e.pointerType === "mouse" && collapseIn(150)}
-          onFocus={() => (clearTimeout(timer.current), setExpanded(true))}
-          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setExpanded(false)}
-          className={`absolute top-0 left-0 overflow-hidden rounded-2xl border bg-[var(--card)] p-1 transition-[width,box-shadow,border-color] duration-300 ease-out motion-reduce:transition-none ${
-            expanded
-              ? "w-[16.5rem] border-foreground/15 shadow-2xl shadow-black/30"
-              : "w-[3.25rem] border-foreground/10 md:w-14"
-          }`}
+  const buttons = (dock: boolean) =>
+    TABS.map((t) => {
+      const on = tab === t.id;
+      return (
+        <button
+          key={t.id}
+          id={dock ? `dock-${t.id}` : `tab-${t.id}`}
+          type="button"
+          role="tab"
+          aria-label={t.label}
+          aria-selected={on}
+          aria-controls={`panel-${t.id}`}
+          tabIndex={on ? 0 : -1}
+          onPointerDown={(e) => {
+            if (!dock && e.pointerType !== "mouse" && !expanded) {
+              swallowClick.current = true;
+              setExpanded(true);
+              collapseIn(4000);
+            }
+          }}
+          onClick={(e) => {
+            if (swallowClick.current) {
+              swallowClick.current = false;
+              return;
+            }
+            open(t.id);
+            if (!dock && e.nativeEvent instanceof PointerEvent && e.nativeEvent.pointerType !== "mouse") collapseIn(700);
+          }}
+          className={
+            dock
+              ? "group relative grid h-14 flex-1 place-items-center rounded-2xl focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+              : "group relative flex h-20 w-full items-center rounded-2xl text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]"
+          }
         >
-          <div role="tablist" aria-label="Match collections" aria-orientation="vertical" onKeyDown={onKeyDown} className="relative flex flex-col gap-1">
-            {/* Gold marker that slides to the open tab */}
+          {on && (
             <span
               aria-hidden
-              className="pointer-events-none absolute left-0 top-0 h-[3.25rem] w-[3px] translate-y-[var(--y)] rounded-full bg-[var(--accent)] transition-[translate] duration-300 ease-out motion-reduce:transition-none md:h-14 md:translate-y-[var(--y-md)]"
-              style={
-                {
-                  "--y": `${index * (ITEM + GAP)}rem`,
-                  "--y-md": `${index * (ITEM_MD + GAP)}rem`,
-                } as React.CSSProperties
+              className={
+                dock
+                  ? "absolute inset-1 rounded-xl bg-[var(--accent)]"
+                  : "absolute inset-y-1 left-1 w-[4.5rem] rounded-2xl bg-[var(--accent)] shadow-[0_0_36px_-6px_var(--accent)]"
               }
+              style={{ viewTransitionName: dock ? "dock-active" : "rail-active" }}
             />
-            {TABS.map((t) => {
-              const on = tab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  id={`tab-${t.id}`}
-                  type="button"
-                  role="tab"
-                  aria-label={t.label}
-                  aria-selected={on}
-                  aria-controls={`panel-${t.id}`}
-                  tabIndex={on ? 0 : -1}
-                  onPointerDown={(e) => {
-                    if (e.pointerType !== "mouse" && !expanded) {
-                      swallowClick.current = true;
-                      setExpanded(true);
-                      collapseIn(4000);
-                    }
-                  }}
-                  onClick={(e) => {
-                    if (swallowClick.current) {
-                      swallowClick.current = false;
-                      return;
-                    }
-                    open(t.id);
-                    // Touch: let the finger see the choice land, then fold the rail away.
-                    if (e.nativeEvent instanceof PointerEvent && e.nativeEvent.pointerType !== "mouse") collapseIn(700);
-                  }}
-                  className={`group flex h-[3.25rem] w-full items-center gap-3 rounded-xl text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)] md:h-14 ${
-                    on ? "bg-foreground/[0.07]" : "hover:bg-foreground/[0.05]"
-                  }`}
-                >
-                  <span
-                    className={`grid h-full w-[calc(2.75rem-2px)] shrink-0 place-items-center transition-colors md:w-[calc(3rem-2px)] ${
-                      on ? "text-[var(--accent)]" : "text-foreground/55 group-hover:text-foreground"
-                    }`}
-                  >
-                    <t.Icon className="h-6 w-6 transition-transform duration-200 group-hover:scale-110 group-active:scale-95" />
-                  </span>
-                  <span
-                    aria-hidden
-                    className={`min-w-0 pr-3 whitespace-nowrap transition-[opacity,transform] duration-200 motion-reduce:transition-none ${
-                      expanded ? "translate-x-0 opacity-100 delay-75" : "-translate-x-2 opacity-0"
-                    }`}
-                  >
-                    <span className={`block text-sm font-semibold ${on ? "text-foreground" : "text-foreground/75"}`}>{t.label}</span>
-                    <span className={`block text-xs ${on ? "text-[var(--accent)]" : "text-foreground/45"}`}>{t.sub}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          {/* Signifier: a small chevron that says the rail opens, and opens it on tap */}
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-hidden
-            onClick={() => setExpanded((x) => !x)}
-            className="mt-1 grid h-6 w-[calc(2.75rem-2px)] place-items-center text-foreground/35 hover:text-foreground md:w-[calc(3rem-2px)]"
+          )}
+          {!on && !dock && (
+            <span aria-hidden className="absolute inset-y-1 left-1 w-[4.5rem] rounded-2xl bg-foreground/0 transition-colors group-hover:bg-foreground/[0.07]" />
+          )}
+          <span
+            className={`relative grid h-full shrink-0 place-items-center transition-colors ${dock ? "" : "w-[5rem]"} ${
+              on ? "text-[var(--bg)]" : "text-foreground/55 group-hover:text-foreground"
+            }`}
           >
-            <svg viewBox="0 0 16 16" className={`h-3.5 w-3.5 transition-transform duration-300 ${expanded ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M6 3.5L10.5 8 6 12.5" />
-            </svg>
-          </button>
-        </div>
-      </div>
+            <t.Icon className={`${dock ? "h-7 w-7" : "h-9 w-9"} transition-transform duration-300 group-hover:scale-110 group-active:scale-90`} />
+          </span>
+          {!dock && (
+            <span
+              aria-hidden
+              className={`min-w-0 whitespace-nowrap pl-3 pr-4 transition-[opacity,translate] duration-300 motion-reduce:transition-none ${
+                expanded ? "translate-x-0 opacity-100 delay-100" : "-translate-x-3 opacity-0"
+              }`}
+            >
+              <span className={`block text-lg font-black tracking-tight ${on ? "text-[var(--accent)]" : "text-foreground"}`}>{t.label}</span>
+              <span className="block text-xs text-foreground/50">{t.sub}</span>
+            </span>
+          )}
+        </button>
+      );
+    });
 
-      <div className="min-w-0">
-        {TABS.map((t) => (
-          <section key={t.id} id={`panel-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} hidden={tab !== t.id}>
-            {t.id === active.id && (
-              <h2 className="mb-6 flex items-center gap-3 text-2xl font-black tracking-tight md:text-3xl">
-                <t.Icon className="h-7 w-7 shrink-0 text-[var(--accent)]" />
-                {t.label}
-              </h2>
-            )}
-            {panels[t.id]}
-          </section>
-        ))}
-      </div>
-    </div>
+  return (
+    <>
+      {/* Desktop and tablet: full-height bar on the left edge */}
+      <nav
+        ref={bar}
+        data-home-nav
+        aria-label="Match collections"
+        onPointerEnter={(e) => e.pointerType === "mouse" && (clearTimeout(timer.current), setExpanded(true))}
+        onPointerLeave={(e) => e.pointerType === "mouse" && collapseIn(120)}
+        onFocus={() => (clearTimeout(timer.current), setExpanded(true))}
+        onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setExpanded(false)}
+        className={`fixed inset-y-0 left-0 z-40 hidden flex-col overflow-hidden border-r border-foreground/10 bg-[var(--card)]/90 px-1.5 backdrop-blur-xl transition-[width,box-shadow] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none md:flex ${
+          expanded ? "w-80 shadow-[24px_0_80px_-20px_rgba(0,0,0,0.5)]" : "w-[5.75rem]"
+        }`}
+      >
+        <a href="#top" className="mt-6 flex h-16 shrink-0 items-center" aria-label="Back to top">
+          <span className="grid h-14 w-[5rem] shrink-0 place-items-center">
+            <span className="grid h-12 w-12 place-items-center rounded-full border-2 border-[var(--accent)] text-xl font-black text-[var(--accent)]">
+              7
+            </span>
+          </span>
+          <span
+            className={`whitespace-nowrap pl-3 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/60 transition-opacity duration-300 ${
+              expanded ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            Ronaldo, by the numbers
+          </span>
+        </a>
+        <div role="tablist" aria-orientation="vertical" onKeyDown={onKeyDown} className="my-auto flex flex-col gap-3">
+          {buttons(false)}
+        </div>
+        <div className="mb-5 flex shrink-0 flex-col gap-2 border-t border-foreground/10 pt-4">
+          <ThemeToggle variant="rail" expanded={expanded} />
+        </div>
+      </nav>
+
+      {/* Phones: a dock at the bottom, with the theme switch at its end */}
+      <nav
+        data-home-nav
+        aria-label="Match collections"
+        className="fixed inset-x-3 bottom-3 z-40 flex items-center gap-1 rounded-3xl border border-foreground/10 bg-[var(--card)]/90 p-1 shadow-2xl backdrop-blur-xl md:hidden"
+      >
+        <div role="tablist" className="flex flex-1 gap-1" onKeyDown={onKeyDown}>
+          {buttons(true)}
+        </div>
+        <span className="mx-1 h-8 w-px bg-foreground/10" aria-hidden />
+        <ThemeToggle variant="dock" />
+      </nav>
+
+      {TABS.map((t) => (
+        <section
+          key={t.id}
+          id={`panel-${t.id}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${t.id}`}
+          hidden={tab !== t.id}
+          style={tab === t.id ? { viewTransitionName: "home-panel" } : undefined}
+        >
+          {panels[t.id]}
+        </section>
+      ))}
+    </>
   );
 }

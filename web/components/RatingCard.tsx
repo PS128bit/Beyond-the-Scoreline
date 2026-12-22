@@ -16,11 +16,11 @@ export function ratingColour(r: number) {
   return r >= 8 ? "#22c55e" : r >= 7 ? "#84cc16" : r >= 6 ? "#facc15" : "#f87171";
 }
 
-export function RatingBadge({ rating, size = "sm" }: { rating: number; size?: "sm" | "lg" }) {
+export function RatingBadge({ rating, size = "sm" }: { rating: number; size?: "sm" | "md" | "lg" }) {
   return (
     <span
       className={`inline-flex items-center justify-center rounded-md font-black tabular-nums text-black ${
-        size === "lg" ? "h-16 w-20 text-4xl" : "h-6 min-w-9 px-1.5 text-sm"
+        size === "lg" ? "h-16 w-20 text-4xl" : size === "md" ? "h-11 min-w-14 rounded-xl px-2.5 text-2xl" : "h-6 min-w-9 px-1.5 text-sm"
       }`}
       style={{ background: ratingColour(rating) }}
     >
