@@ -8,7 +8,7 @@ import { teamColour } from "@/lib/teams";
 
 const CRESTS = new Set([
   "Atlético Madrid", "Barcelona", "Bayern Munich", "Borussia Dortmund", "Juventus", "Legia Warsaw",
-  "Liverpool", "Malmö", "Manchester City", "Manchester United", "Napoli", "Paris Saint-Germain", "Real Madrid", "Roma",
+  "Liverpool", "Malmö", "Manchester City", "Manchester United", "Chelsea", "Napoli", "Paris Saint-Germain", "Real Madrid", "Roma",
   "Shakhtar Donetsk", "Sporting CP", "Tottenham Hotspur", "Wolfsburg",
 ]);
 
@@ -20,7 +20,7 @@ const h = (...s: Stripe[]) => ({ dir: "h" as const, s });
 const v = (...s: Stripe[]) => ({ dir: "v" as const, s });
 
 /** Simplified national flags: stripes, plus one mark for the flags that need it. */
-const FLAGS: Record<string, { dir: "h" | "v"; s: Stripe[]; mark?: "pt" | "ma" | "is" | "hr" | "es" | "wl" }> = {
+const FLAGS: Record<string, { dir: "h" | "v"; s: Stripe[]; mark?: "pt" | "ma" | "is" | "hr" | "es" | "wl" | "ch" | "gr" }> = {
   Portugal: { ...v(["#046a38", 0.4], ["#da291c", 0.6]), mark: "pt" },
   Spain: { ...h(["#aa151b", 0.25], ["#f1bf00", 0.5], ["#aa151b", 0.25]), mark: "es" },
   Morocco: { ...h(["#c1272d", 1]), mark: "ma" },
@@ -33,6 +33,9 @@ const FLAGS: Record<string, { dir: "h" | "v"; s: Stripe[]; mark?: "pt" | "ma" | 
   Iceland: { ...h(["#02529c", 1]), mark: "is" },
   Poland: h(["#ffffff", 0.5], ["#dc143c", 0.5]),
   Wales: { ...h(["#ffffff", 0.5], ["#00b140", 0.5]), mark: "wl" },
+  Netherlands: h(["#ae1c28", 1 / 3], ["#ffffff", 1 / 3], ["#21468b", 1 / 3]),
+  Switzerland: { ...h(["#da291c", 1]), mark: "ch" },
+  Greece: { ...h(["#0d5eaf", 1 / 9], ["#ffffff", 1 / 9], ["#0d5eaf", 1 / 9], ["#ffffff", 1 / 9], ["#0d5eaf", 1 / 9], ["#ffffff", 1 / 9], ["#0d5eaf", 1 / 9], ["#ffffff", 1 / 9], ["#0d5eaf", 1 / 9]), mark: "gr" },
 };
 
 function Flag({ team, size }: { team: string; size: number }) {
@@ -82,6 +85,13 @@ function Flag({ team, size }: { team: string; size: number }) {
             {Array.from({ length: 9 }, (_, i) => (
               <rect key={i} x={11 + (i % 3) * 2.7} y={10.5 + Math.floor(i / 3) * 2.7} width={2.7} height={2.7} fill={i % 2 ? "#ffffff" : "#ff0000"} />
             ))}
+          </g>
+        )}
+        {f.mark === "ch" && <path d="M13 8h4v5h5v4h-5v5h-4v-5H8v-4h5z" fill="#ffffff" />}
+        {f.mark === "gr" && (
+          <g>
+            <rect x="0" y="0" width="16.7" height="16.7" fill="#0d5eaf" />
+            <path d="M6.9 0h2.9v16.7H6.9zM0 6.9h16.7v2.9H0z" fill="#ffffff" />
           </g>
         )}
         {f.mark === "wl" && <path d="M8 19c3-4 7-6 13-5-2 1-3 2-3 4 2-1 4-1 5 0-3 0-5 2-6 4-3-2-6-3-9-3z" fill="#d30731" />}

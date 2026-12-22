@@ -8,6 +8,7 @@ import { SeasonBlock } from "@/components/home/FixtureList";
 import { RatingBadge } from "@/components/RatingCard";
 import Badge from "@/components/Badge";
 import { EURO_TOURNAMENTS, SOURCES, UCL_SEASONS } from "@/content/fixtures";
+import { FINALS } from "@/content/finals";
 import { GoalsAssists, IconKey } from "@/components/home/Icons";
 import PrefetchMatches from "@/components/home/PrefetchMatches";
 import { SLUGS } from "@/lib/data";
@@ -144,6 +145,17 @@ export default function Home() {
                   <div className="space-y-14">
                     <IconKey />
                     {EURO_TOURNAMENTS.map((s) => (
+                      <SeasonBlock key={s.id} season={s} />
+                    ))}
+                  </div>
+                </>
+              ),
+              finals: (
+                <>
+                  <PanelHead title="The finals" line="Every final he played, and the semis that got Portugal there." />
+                  <div className="space-y-14">
+                    <IconKey />
+                    {FINALS.map((s) => (
                       <SeasonBlock key={s.id} season={s} />
                     ))}
                   </div>

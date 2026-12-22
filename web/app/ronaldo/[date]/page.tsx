@@ -2,7 +2,7 @@ import { ViewTransition } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { actions, factGames, ronaldoGame, summarise, WHOSCORED } from "@/lib/ronaldo";
+import { actions, factGames, ronaldoGame, summarise, STATSBOMB, WHOSCORED } from "@/lib/ronaldo";
 import { formatDate } from "@/lib/format";
 import { teamInk } from "@/lib/teams";
 import Badge from "@/components/Badge";
@@ -53,6 +53,7 @@ async function Content({ params }: { params: PageProps<"/ronaldo/[date]">["param
   const s = summarise(game);
   const acts = actions(game);
   const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "–");
+  const source = game.src === "statsbomb" ? STATSBOMB : WHOSCORED;
 
   return (
     <ViewTransition
@@ -62,7 +63,7 @@ async function Content({ params }: { params: PageProps<"/ronaldo/[date]">["param
     >
       <main className="mx-auto max-w-5xl px-5 pb-24 pt-6 md:px-10">
         <Link href={`/#${tab}`} transitionTypes={["nav-back"]} className="text-sm text-foreground/60 hover:text-foreground">
-          ← {tab === "ucl" ? "The three-peat" : "The Euros"}
+          ← {tab === "ucl" ? "The three-peat" : tab === "euro" ? "The Euros" : "The finals"}
         </Link>
 
         <header className="mt-10">
@@ -91,15 +92,21 @@ async function Content({ params }: { params: PageProps<"/ronaldo/[date]">["param
             <p id="cr7" className="text-xs font-bold uppercase tracking-[0.18em] text-foreground/50">
               Ronaldo&apos;s rating
             </p>
-            <div className="mt-3">
-              <RatingBadge rating={game.rating} size="lg" />
-            </div>
-            <p className="mt-3 text-xs text-foreground/50">
-              from{" "}
-              <a href={WHOSCORED.href} className="underline hover:text-foreground" target="_blank" rel="noreferrer">
-                {WHOSCORED.label}
-              </a>
-            </p>
+            {game.rating != null ? (
+              <>
+                <div className="mt-3">
+                  <RatingBadge rating={game.rating} size="lg" />
+                </div>
+                <p className="mt-3 text-xs text-foreground/50">
+                  from{" "}
+                  <a href={WHOSCORED.href} className="underline hover:text-foreground" target="_blank" rel="noreferrer">
+                    {WHOSCORED.label}
+                  </a>
+                </p>
+              </>
+            ) : (
+              <p className="mt-3 max-w-[11rem] text-sm text-foreground/60">No rating: WhoScored&apos;s ratings start after this game.</p>
+            )}
             {game.motm && <p className="mt-2 text-sm font-bold text-[var(--accent)]">★ Player of the match</p>}
             <p className="mt-4 flex justify-center text-2xl">
               <GoalsAssists goals={f.ronaldoGoals} assists={f.ronaldoAssists} />
@@ -139,12 +146,25 @@ async function Content({ params }: { params: PageProps<"/ronaldo/[date]">["param
         </section>
 
         <p className="mt-16 text-xs leading-relaxed text-foreground/40">
-          This game isn&apos;t in StatsBomb&apos;s free event data, so it has no full story and none of our own xG or rating. Ronaldo&apos;s rating, numbers
-          and actions come from{" "}
-          <a href={WHOSCORED.href} className="underline hover:text-foreground/70" target="_blank" rel="noreferrer">
-            WhoScored
-          </a>
-          &apos;s match centre (Opta data). Goal and assist counts on the cards are checked against UEFA match reports and FBref.
+          {game.src === "statsbomb" ? (
+            <>
+              Ronaldo&apos;s numbers and actions come from{" "}
+              <a href={source.href} className="underline hover:text-foreground/70" target="_blank" rel="noreferrer">
+                {source.label}
+              </a>
+              , the same data as the full stories, shown here for him alone.
+            </>
+          ) : (
+            <>
+              This game isn&apos;t in StatsBomb&apos;s free event data, so it has no full story and none of our own xG or rating. Ronaldo&apos;s rating,
+              numbers and actions come from{" "}
+              <a href={source.href} className="underline hover:text-foreground/70" target="_blank" rel="noreferrer">
+                {source.label}
+              </a>
+              &apos;s match centre (Opta data).
+            </>
+          )}{" "}
+          Goal and assist counts on the cards are checked against UEFA match reports and FBref.
         </p>
       </main>
     </ViewTransition>

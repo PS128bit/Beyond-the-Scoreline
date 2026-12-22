@@ -5,13 +5,15 @@
  */
 import games from "@/public/data/ronaldo/games.json";
 import { EURO_TOURNAMENTS, UCL_SEASONS, type Fixture } from "@/content/fixtures";
+import { FINALS } from "@/content/finals";
 
 /** [minute, period, type, successful 1/0, x, y, endX?, endY?, "Goal,Shot,KeyPass,Assist,Penalty,Head,FreeKick,Yellow…"?] */
 export type RawEvent = [number, number, string, 0 | 1, number, number, (number | null)?, (number | null)?, string?];
 
 export type RonaldoGame = {
-  /** WhoScored match id */
-  ws: number;
+  /** WhoScored match id (null when the data comes from StatsBomb) */
+  ws: number | null;
+  src: "whoscored" | "statsbomb";
   side: "home" | "away";
   /** WhoScored's position code, e.g. FW, AML */
   pos: string;
@@ -21,7 +23,8 @@ export type RonaldoGame = {
   /** last minute of the match, stoppage time included */
   end: number;
   motm: boolean;
-  rating: number;
+  /** WhoScored's rating; null where only StatsBomb has the game */
+  rating: number | null;
   stats: Record<string, number>;
   ev: RawEvent[];
 };
@@ -29,6 +32,9 @@ export type RonaldoGame = {
 const GAMES = games as unknown as Record<string, RonaldoGame>;
 
 export const WHOSCORED = { label: "WhoScored", href: "https://www.whoscored.com/Players/5583/Show/Cristiano-Ronaldo" };
+export const STATSBOMB = { label: "StatsBomb open data", href: "https://github.com/statsbomb/open-data" };
+
+export type Tab = "ucl" | "euro" | "finals";
 
 export type Action = {
   minute: number;
@@ -116,13 +122,19 @@ export function ronaldoGame(date: string): RonaldoGame | undefined {
 }
 
 /** Every fact-card game (no full story) that has Ronaldo's data, with where it sits on the site. */
-export function factGames(): { fixture: Fixture; tab: "ucl" | "euro"; season: string }[] {
-  const out: { fixture: Fixture; tab: "ucl" | "euro"; season: string }[] = [];
+export function factGames(): { fixture: Fixture; tab: Tab; season: string }[] {
+  const out: { fixture: Fixture; tab: Tab; season: string }[] = [];
+  const seen = new Set<string>();
   for (const [tab, seasons] of [
     ["ucl", UCL_SEASONS],
     ["euro", EURO_TOURNAMENTS],
+    ["finals", FINALS],
   ] as const)
     for (const s of seasons)
-      for (const f of s.fixtures) if (!f.slug && GAMES[f.date]) out.push({ fixture: f, tab, season: s.title });
+      for (const f of s.fixtures)
+        if (!f.slug && GAMES[f.date] && !seen.has(f.date)) {
+          seen.add(f.date);
+          out.push({ fixture: f, tab, season: s.title });
+        }
   return out;
 }
