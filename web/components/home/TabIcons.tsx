@@ -36,3 +36,14 @@ export function TrophyIcon({ className }: P) {
     </svg>
   );
 }
+
+/** A winner's medal on a ribbon: the finals. */
+export function MedalIcon({ className }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M7 2.8l3.4 7M17 2.8l-3.4 7M9.6 2.8h4.8" />
+      <circle cx="12" cy="15.2" r="5.6" />
+      <path d="M12 12.2l.95 1.95 2.15.3-1.55 1.5.37 2.13L12 17.1l-1.92 1 .37-2.14-1.55-1.5 2.15-.3z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

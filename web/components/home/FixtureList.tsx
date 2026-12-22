@@ -11,7 +11,7 @@ import { ronaldoGame } from "@/lib/ronaldo";
 function target(f: Fixture) {
   if (f.slug) return { href: `/match/${f.slug}`, rating: getMatch(f.slug)?.match.ronaldo.rating?.rating, source: "ours" as const };
   const g = ronaldoGame(f.date);
-  return g ? { href: `/ronaldo/${f.date}`, rating: g.rating, source: "whoscored" as const } : { href: undefined, rating: undefined, source: undefined };
+  return g ? { href: `/ronaldo/${f.date}`, rating: g.rating ?? undefined, source: "whoscored" as const } : { href: undefined, rating: undefined, source: undefined };
 }
 
 function ScoreLine({ f }: { f: Fixture }) {

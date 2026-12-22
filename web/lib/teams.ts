@@ -17,6 +17,10 @@ export const TEAM_COLOURS: Record<string, string> = {
   Belgium: "#FACC15",
   Morocco: "#E5E7EB", // their white away kit; green would vanish on the emerald pitch
   "Manchester United": "#EF4444",
+  Chelsea: "#3B82F6",
+  Netherlands: "#F97316",
+  Switzerland: "#F87171",
+  Greece: "#60A5FA",
 };
 
 export const teamColour = (team: string) => TEAM_COLOURS[team] ?? "#A3A3A3";

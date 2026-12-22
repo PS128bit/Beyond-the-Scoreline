@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { BallIcon, CupIcon, TrophyIcon } from "./TabIcons";
+import { BallIcon, CupIcon, MedalIcon, TrophyIcon } from "./TabIcons";
 import ThemeToggle from "@/components/ThemeToggle";
 
-export type TabId = "popular" | "ucl" | "euro";
+export type TabId = "popular" | "ucl" | "euro" | "finals";
 const TABS: { id: TabId; label: string; sub: string; Icon: typeof BallIcon }[] = [
   { id: "popular", label: "Popular", sub: "His most famous nights", Icon: BallIcon },
   { id: "ucl", label: "UCL three-peat", sub: "Real Madrid, 2016 to 2018", Icon: CupIcon },
   { id: "euro", label: "Euros", sub: "Portugal, 2016 and 2020", Icon: TrophyIcon },
+  { id: "finals", label: "Finals", sub: "Every final, plus the semis", Icon: MedalIcon },
 ];
 
 const subscribe = (cb: () => void) => {
