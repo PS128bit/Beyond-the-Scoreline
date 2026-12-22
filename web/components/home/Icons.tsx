@@ -37,10 +37,14 @@ export function GoalsAssists({ goals, assists }: { goals: number; assists: numbe
 /** Key for the icons. */
 export function IconKey() {
   return (
-    <p className="flex items-center gap-4 text-sm text-foreground/60">
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-foreground/60">
       <span>⚽ goal</span>
       <span className="inline-flex items-center gap-1">
         <Boot /> assist
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex h-5 items-center rounded bg-[#22c55e] px-1 text-xs font-black text-black">8.4</span> Ronaldo&apos;s rating: ours on full stories,
+        WhoScored&apos;s (WS) on the rest
       </span>
     </p>
   );

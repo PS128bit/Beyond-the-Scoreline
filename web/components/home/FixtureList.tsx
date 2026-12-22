@@ -5,6 +5,14 @@ import { formatDate } from "@/lib/format";
 import { RatingBadge } from "@/components/RatingCard";
 import { Boot, GoalsAssists } from "./Icons";
 import Badge from "@/components/Badge";
+import { ronaldoGame } from "@/lib/ronaldo";
+
+/** Where a fixture leads: its full story, or Ronaldo's own page for a fact card that has his data. */
+function target(f: Fixture) {
+  if (f.slug) return { href: `/match/${f.slug}`, rating: getMatch(f.slug)?.match.ronaldo.rating?.rating, source: "ours" as const };
+  const g = ronaldoGame(f.date);
+  return g ? { href: `/ronaldo/${f.date}`, rating: g.rating, source: "whoscored" as const } : { href: undefined, rating: undefined, source: undefined };
+}
 
 function ScoreLine({ f }: { f: Fixture }) {
   return (
@@ -21,15 +29,18 @@ function ScoreLine({ f }: { f: Fixture }) {
 }
 
 export function KnockoutCard({ f }: { f: Fixture }) {
-  const data = f.slug ? getMatch(f.slug) : undefined;
-  const rating = data?.match.ronaldo.rating?.rating;
+  const { href, rating, source } = target(f);
   const body = (
     <>
       <p className="flex items-center justify-between gap-2 text-xs text-foreground/50">
         <span>
           {f.stage} · {formatDate(f.date)}
         </span>
-        {f.slug && <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 font-bold text-[var(--bg)]">Full story</span>}
+        {f.slug ? (
+          <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 font-bold text-[var(--bg)]">Full story</span>
+        ) : href ? (
+          <span className="rounded-full border border-[var(--accent)]/60 px-2 py-0.5 font-bold text-[var(--accent)]">Ronaldo&apos;s game</span>
+        ) : null}
       </p>
       <div className="mt-4">
         <ScoreLine f={f} />
@@ -39,22 +50,23 @@ export function KnockoutCard({ f }: { f: Fixture }) {
         <span className="text-foreground/50">CR7</span>
         <GoalsAssists goals={f.ronaldoGoals} assists={f.ronaldoAssists} />
         {rating !== undefined && (
-          <span className="ml-auto">
+          <span className="ml-auto inline-flex items-center gap-1.5" title={source === "whoscored" ? "WhoScored rating" : "Our rating"}>
+            {source === "whoscored" && <span className="text-[10px] font-semibold uppercase tracking-wider text-foreground/40">WS</span>}
             <RatingBadge rating={rating} />
           </span>
         )}
-        {f.slug && <span className="text-lg text-[var(--accent)] transition-transform group-hover:translate-x-1">→</span>}
+        {href && <span className="text-lg text-[var(--accent)] transition-transform group-hover:translate-x-1">→</span>}
       </p>
     </>
   );
   const cls = "group block h-full rounded-3xl border bg-[var(--card)] p-5 transition duration-300";
-  return f.slug ? (
+  return href ? (
     <Link
-      href={`/match/${f.slug}`}
+      href={href}
       transitionTypes={["nav-forward"]}
       prefetch
       title={f.note}
-      className={`${cls} border-[var(--accent)]/50 shadow-[0_0_0_0_var(--accent)] hover:-translate-y-1 hover:border-[var(--accent)] hover:shadow-[0_18px_50px_-20px_var(--accent)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]`}
+      className={`${cls} ${f.slug ? "border-[var(--accent)]/50" : "border-foreground/15"} shadow-[0_0_0_0_var(--accent)] hover:-translate-y-1 hover:border-[var(--accent)] hover:shadow-[0_18px_50px_-20px_var(--accent)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]`}
     >
       {body}
     </Link>
@@ -79,8 +91,7 @@ function GroupTable({ fixtures }: { fixtures: Fixture[] }) {
         </thead>
         <tbody>
           {fixtures.map((f) => {
-            const data = f.slug ? getMatch(f.slug) : undefined;
-            const rating = data?.match.ronaldo.rating?.rating;
+            const { href, rating, source } = target(f);
             const match = (
               <>
                 {f.home} <span className="tabular-nums font-semibold">{f.score[0]}–{f.score[1]}</span> {f.away}
@@ -92,8 +103,8 @@ function GroupTable({ fixtures }: { fixtures: Fixture[] }) {
                   {new Date(f.date + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}
                 </td>
                 <td className="px-3 py-2">
-                  {f.slug ? (
-                    <Link href={`/match/${f.slug}`} transitionTypes={["nav-forward"]} className="underline decoration-[var(--accent)] underline-offset-4 hover:text-[var(--accent)]">
+                  {href ? (
+                    <Link href={href} transitionTypes={["nav-forward"]} className="underline decoration-[var(--accent)] underline-offset-4 hover:text-[var(--accent)]">
                       {match}
                     </Link>
                   ) : (
@@ -108,7 +119,7 @@ function GroupTable({ fixtures }: { fixtures: Fixture[] }) {
                     <span className="text-foreground/30">–</span>
                   )}
                   {rating !== undefined && (
-                    <span className="ml-2">
+                    <span className="ml-2" title={source === "whoscored" ? "WhoScored rating" : "Our rating"}>
                       <RatingBadge rating={rating} />
                     </span>
                   )}
