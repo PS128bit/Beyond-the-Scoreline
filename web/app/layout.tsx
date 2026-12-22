@@ -53,7 +53,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <a className="underline hover:text-foreground" href="https://github.com/statsbomb/open-data">
             StatsBomb open data
           </a>
-          . Expected goals: our own model, trained on that data. Design and build by Muhammad Anas.
+          . Ronaldo&apos;s ratings and actions on the games without full stories:{" "}
+          <a className="underline hover:text-foreground" href="https://www.whoscored.com/Players/5583/Show/Cristiano-Ronaldo">
+            WhoScored
+          </a>{" "}
+          (Opta data). Expected goals: our own model, trained on StatsBomb&apos;s data. Design and build by Muhammad Anas.
         </footer>
       </body>
     </html>
