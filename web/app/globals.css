@@ -58,3 +58,116 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ───────────── Motion ─────────────
+ * Morph-style: things that persist between two states glide and resize into place;
+ * everything else slides out fast and in a little slower.
+ */
+:root {
+  --ease-out-back: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  --ease-swift: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The home page has its own theme switch in the left bar (or the phone dock). */
+body:has([data-home-nav]) [data-theme-float] {
+  display: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+/* Theme switch: the new theme grows out of the button as a circle (see ThemeToggle). */
+html[data-vt="theme"] * {
+  view-transition-name: none !important;
+}
+html[data-vt="theme"]::view-transition-old(root),
+html[data-vt="theme"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Switching collections: the gold tile glides to its new icon, the panel slides across. */
+::view-transition-group(rail-active),
+::view-transition-group(dock-active) {
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-out-back);
+}
+::view-transition-old(home-panel) {
+  animation: 160ms ease-in both vt-fade-out, 220ms ease-in both vt-out;
+}
+::view-transition-new(home-panel) {
+  animation: 260ms ease-out 120ms both vt-fade-in, 520ms var(--ease-swift) both vt-in;
+}
+::view-transition-group(home-panel) {
+  animation-duration: 0s;
+}
+html[data-tab-dir="down"] { --vt-from: 70px; --vt-to: -40px; }
+html[data-tab-dir="up"] { --vt-from: -70px; --vt-to: 40px; }
+
+@keyframes vt-fade-out { to { opacity: 0; filter: blur(4px); } }
+@keyframes vt-fade-in { from { opacity: 0; filter: blur(6px); } }
+@keyframes vt-out { to { translate: 0 var(--vt-to, -40px); scale: 0.98; } }
+@keyframes vt-in { from { translate: 0 var(--vt-from, 70px); scale: 0.98; } }
+
+/* Opening a match: the card's teams and score morph into the match page's header,
+   and the rest of the page slides in from the right (back: from the left). */
+::view-transition-group(.morph) {
+  animation-duration: 560ms;
+  animation-timing-function: var(--ease-swift);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: vt-via-blur;
+}
+@keyframes vt-via-blur { 40% { filter: blur(2px); } }
+
+::view-transition-old(.nav-forward) {
+  animation: 160ms ease-in both vt-fade-out, 420ms var(--ease-swift) both vt-slide-left-out;
+}
+::view-transition-new(.nav-forward) {
+  animation: 260ms ease-out 140ms both vt-fade-in, 520ms var(--ease-swift) both vt-slide-left-in;
+}
+::view-transition-old(.nav-back) {
+  animation: 160ms ease-in both vt-fade-out, 420ms var(--ease-swift) both vt-slide-right-out;
+}
+::view-transition-new(.nav-back) {
+  animation: 260ms ease-out 140ms both vt-fade-in, 520ms var(--ease-swift) both vt-slide-right-in;
+}
+@keyframes vt-slide-left-out { to { translate: -80px; } }
+@keyframes vt-slide-left-in { from { translate: 80px; } }
+@keyframes vt-slide-right-out { to { translate: 80px; } }
+@keyframes vt-slide-right-in { from { translate: -80px; } }
+
+/* Entrances: things rise into place one after another. Set --i for the stagger. */
+@keyframes rise {
+  from { opacity: 0; translate: 0 28px; scale: 0.97; filter: blur(6px); }
+}
+.rise {
+  animation: rise 700ms var(--ease-swift) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+}
+@keyframes shine {
+  from { background-position: 200% 50%; }
+  to { background-position: -200% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+  .rise { animation: none; }
+}
+
+/* The home page's rail and phone dock sit over the footer's edges. */
+body:has([data-home-nav]) > footer {
+  padding-bottom: 7rem;
+}
+@media (min-width: 768px) {
+  body:has([data-home-nav]) > footer {
+    padding-bottom: 2rem;
+    padding-left: 5.75rem;
+  }
+}

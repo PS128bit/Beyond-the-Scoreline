@@ -20,7 +20,7 @@ export function Boot({ className = "" }: { className?: string }) {
 
 /** Goals as balls and assists as boots, with an accessible label. */
 export function GoalsAssists({ goals, assists }: { goals: number; assists: number }) {
-  if (!goals && !assists) return <span className="whitespace-nowrap text-foreground/40">no goals or assists</span>;
+  if (!goals && !assists) return <span className="text-foreground/30" aria-label="no goals or assists">–</span>;
   const label = [goals && `${goals} ${goals === 1 ? "goal" : "goals"}`, assists && `${assists} ${assists === 1 ? "assist" : "assists"}`]
     .filter(Boolean)
     .join(", ");

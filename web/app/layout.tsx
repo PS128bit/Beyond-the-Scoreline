@@ -12,7 +12,7 @@ const bangers = Bangers({ variable: "--font-anime", weight: "400", subsets: ["la
 export const metadata: Metadata = {
   title: "Ronaldo, by the numbers · his biggest nights told through data",
   description:
-    "Scroll-driven data stories of four Cristiano Ronaldo matches, with shot maps, xG timelines and pass networks from a home-made xG model.",
+    "Scroll-driven data stories of Cristiano Ronaldo's biggest nights, with shot maps, xG timelines, anime goal replays and a home-made xG model and match rating.",
 };
 
 export const viewport: Viewport = {
@@ -38,9 +38,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Script>
         <ThemeToggle />
         {children}
-        <footer className="border-t border-white/10 px-5 py-8 text-center text-xs leading-relaxed text-white/50">
+        <footer className="border-t border-foreground/10 px-5 py-8 text-center text-xs leading-relaxed text-foreground/50">
           Event data:{" "}
-          <a className="underline hover:text-white" href="https://github.com/statsbomb/open-data">
+          <a className="underline hover:text-foreground" href="https://github.com/statsbomb/open-data">
             StatsBomb open data
           </a>
           . Expected goals: our own model, trained on that data. Design and build by Muhammad Anas.

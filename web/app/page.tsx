@@ -1,147 +1,170 @@
 import Link from "next/link";
-import { POPULAR, getMatch, modelReport } from "@/lib/data";
+import { ViewTransition } from "react";
+import { POPULAR, getMatch } from "@/lib/data";
 import { STORIES } from "@/content/stories";
-import { teamInk } from "@/lib/teams";
-import { formatDate } from "@/lib/format";
+import { teamColour } from "@/lib/teams";
 import HomeTabs from "@/components/home/HomeTabs";
 import { SeasonBlock } from "@/components/home/FixtureList";
 import { RatingBadge } from "@/components/RatingCard";
-import { EURO_TOURNAMENTS, POPULAR_FACTS, SOURCES, UCL_SEASONS } from "@/content/fixtures";
+import Badge from "@/components/Badge";
+import { EURO_TOURNAMENTS, SOURCES, UCL_SEASONS } from "@/content/fixtures";
 import { GoalsAssists, IconKey } from "@/components/home/Icons";
+import PrefetchMatches from "@/components/home/PrefetchMatches";
+import { SLUGS } from "@/lib/data";
+
+const pageMotion = {
+  enter: { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" },
+  exit: { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" },
+  default: "none",
+} as const;
+
+/** A big, short panel heading: one line of title, one line of tone. */
+function PanelHead({ title, line }: { title: string; line: string }) {
+  return (
+    <div className="rise mb-10" style={{ "--i": 0 } as React.CSSProperties}>
+      <h2 className="text-5xl font-black uppercase leading-[0.9] tracking-tight md:text-7xl">{title}</h2>
+      <p className="mt-3 text-lg text-foreground/60 md:text-xl">{line}</p>
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-24">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">A data story</p>
-      <h1 className="mt-3 text-4xl font-black leading-[1.05] tracking-tight md:text-6xl">
-        Ronaldo,
-        <br />
-        by the numbers
-      </h1>
-      <p className="mt-5 max-w-xl text-lg leading-relaxed text-foreground/70">
-        His biggest nights, retold shot by shot. Every chance is rated by an expected-goals model trained from{" "}
-        {modelReport.non_penalty_shots.toLocaleString("en-GB")} shots for this project, and every performance by a
-        match rating we built the same way. Pick a match and scroll.
-      </p>
+    <ViewTransition {...pageMotion}>
+      <main id="top" className="relative overflow-x-clip pb-28 md:pb-0 md:pl-[5.75rem]">
+        <PrefetchMatches slugs={SLUGS} />
+        {/* Hero: one loud line, nothing else to read */}
+        <header className="relative flex min-h-[78svh] flex-col justify-center px-6 py-16 md:px-16">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -top-[8vw] right-[-4vw] select-none text-[42vw] leading-none font-black text-[var(--emerald)] opacity-[0.09] md:text-[34vw]"
+          >
+            7
+          </span>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-1/3 left-1/3 h-[40vw] w-[40vw] rounded-full bg-[var(--accent)] opacity-[0.08] blur-[120px]"
+          />
+          <p className="rise text-sm font-bold uppercase tracking-[0.3em] text-[var(--accent)]" style={{ "--i": 0 } as React.CSSProperties}>
+            A data story
+          </p>
+          <h1 className="relative mt-4 font-black uppercase leading-[0.82] tracking-[-0.04em]">
+            <span className="rise block text-[clamp(3.5rem,15vw,13rem)]" style={{ "--i": 1 } as React.CSSProperties}>
+              Ronaldo
+            </span>
+            <span
+              className="rise block bg-[linear-gradient(100deg,var(--accent)_20%,#fff3c4_40%,var(--accent)_60%)] bg-[length:200%_100%] bg-clip-text text-[clamp(2.2rem,6.4vw,5.6rem)] text-transparent motion-safe:animate-[shine_6s_linear_infinite]"
+              style={{ "--i": 2 } as React.CSSProperties}
+            >
+              by the numbers
+            </span>
+          </h1>
+          <p className="rise mt-8 max-w-md text-xl font-medium text-foreground/70 md:text-2xl" style={{ "--i": 3 } as React.CSSProperties}>
+            His biggest nights, shot by shot.
+          </p>
+          <a
+            href="#panels"
+            className="rise group mt-12 inline-flex w-fit items-center gap-3 rounded-full bg-[var(--accent)] px-7 py-4 text-lg font-black text-[var(--bg)] shadow-[0_12px_40px_-12px_var(--accent)] transition hover:scale-105 active:scale-95"
+            style={{ "--i": 4 } as React.CSSProperties}
+          >
+            Pick a night
+            <span className="transition-transform group-hover:translate-y-1">↓</span>
+          </a>
+        </header>
 
-      <HomeTabs
-        panels={{
-          popular: (
-          <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-            {POPULAR.map((slug) => {
-              const { match } = getMatch(slug)!;
-              const story = STORIES[slug];
-              return (
-                <li key={slug}>
-                  <Link
-                    href={`/match/${slug}`}
-                    className="group block h-full rounded-2xl border border-foreground/10 bg-[var(--card)] p-6 transition hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-                  >
-                    <p className="text-xs text-foreground/50">
-                      {match.competition} · {formatDate(match.date)}
-                    </p>
-                    <div className="mt-4 space-y-1 text-xl font-bold">
-                      {[match.home, match.away].map((t) => (
-                        <div key={t} className="flex items-center justify-between">
-                          <span className="flex items-center gap-2">
-                            <span className="h-3 w-3 rounded-full" style={{ background: teamInk(t) }} />
-                            {t}
-                          </span>
-                          <span className="tabular-nums">{match.score[t]}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <p className="mt-4 text-sm leading-relaxed text-foreground/70">{story.hook}</p>
-                    <p className="mt-4 flex flex-wrap items-center gap-4 text-xs text-foreground/50 tabular-nums">
-                      <span>
-                        xG {match.stats[match.home].xg.toFixed(2)}–{match.stats[match.away].xg.toFixed(2)}
-                      </span>
-                      <span>
-                        Ronaldo: {match.ronaldo.goals} {match.ronaldo.goals === 1 ? "goal" : "goals"} from {match.ronaldo.xg.toFixed(2)} xG
-                      </span>
-                      {match.ronaldo.rating && (
-                        <span className="flex items-center gap-1.5">
-                          rating <RatingBadge rating={match.ronaldo.rating.rating} />
-                        </span>
-                      )}
-                    </p>
-                    <span className="mt-5 inline-block text-sm font-semibold text-[var(--accent)] group-hover:underline">
-                      Read the story →
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-            {POPULAR_FACTS.map((f) => (
-              <li key={f.date}>
-                <div className="h-full rounded-2xl border border-foreground/10 bg-[var(--card)] p-6">
-                  <p className="flex items-start justify-between gap-2 text-xs text-foreground/50">
-                    <span>
-                      {f.competition} · {formatDate(f.date)}
-                    </span>
-                    <span className="shrink-0 rounded-full border border-foreground/15 px-2 py-0.5">Fact card</span>
-                  </p>
-                  <div className="mt-4 space-y-1 text-xl font-bold">
-                    {[f.home, f.away].map((t, i) => (
-                      <div key={t} className="flex items-center justify-between">
-                        <span className="flex items-center gap-2">
-                          <span className="h-3 w-3 rounded-full" style={{ background: teamInk(t) }} />
-                          {t}
-                        </span>
-                        <span className="tabular-nums">{f.score[i]}</span>
-                      </div>
+        <div id="panels" className="scroll-mt-8 px-6 pb-24 md:px-16">
+          <HomeTabs
+            panels={{
+              popular: (
+                <>
+                  <PanelHead title="Popular nights" line="The games everyone remembers." />
+                  <ul className="grid gap-5 lg:grid-cols-2">
+                    {POPULAR.map((slug, i) => {
+                      const { match } = getMatch(slug)!;
+                      const story = STORIES[slug];
+                      const [a, b] = [teamColour(match.home), teamColour(match.away)];
+                      return (
+                        <li key={slug} className="rise" style={{ "--i": i + 1 } as React.CSSProperties}>
+                          <Link
+                            href={`/match/${slug}`}
+                            transitionTypes={["nav-forward"]}
+                            prefetch
+                            className="group relative block h-full overflow-hidden rounded-[2rem] border border-foreground/10 bg-[var(--card)] p-7 transition duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1.5 hover:border-[var(--accent)]/70 hover:shadow-[0_30px_70px_-30px_var(--accent)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] md:p-8"
+                          >
+                            {/* The two teams' colours, glowing in from the corners */}
+                            <span
+                              aria-hidden
+                              className="pointer-events-none absolute inset-0 opacity-[0.14] transition-opacity duration-500 group-hover:opacity-30"
+                              style={{ background: `radial-gradient(circle at 0% 0%, ${a}, transparent 55%), radial-gradient(circle at 100% 100%, ${b}, transparent 55%)` }}
+                            />
+                            <p className="relative text-xs font-bold uppercase tracking-[0.18em] text-foreground/50">
+                              {match.competition.split(" · ")[0]}
+                            </p>
+                            <ViewTransition name={`score-${slug}`} share="morph" default="none">
+                              <div className="relative mt-5 space-y-3">
+                                {[match.home, match.away].map((t) => (
+                                  <div key={t} className="flex items-center gap-4">
+                                    <Badge team={t} size={44} className="transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
+                                    <span className="text-2xl font-black tracking-tight md:text-3xl">{t}</span>
+                                    <span className="ml-auto text-5xl font-black tabular-nums md:text-6xl">{match.score[t]}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </ViewTransition>
+                            <p className="relative mt-6 text-lg font-semibold leading-snug text-foreground/80">{story.hook}</p>
+                            <div className="relative mt-6 flex items-center gap-3">
+                              <span className="text-xs font-bold uppercase tracking-[0.18em] text-foreground/50">CR7</span>
+                              {match.ronaldo.rating && <RatingBadge rating={match.ronaldo.rating.rating} size="md" />}
+                              <GoalsAssists goals={match.ronaldo.goals} assists={0} />
+                              <span className="ml-auto grid h-12 w-12 place-items-center rounded-full border border-[var(--accent)]/50 text-xl text-[var(--accent)] transition duration-300 group-hover:translate-x-1 group-hover:bg-[var(--accent)] group-hover:text-[var(--bg)]">
+                                →
+                              </span>
+                            </div>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              ),
+              ucl: (
+                <>
+                  <PanelHead title="The three-peat" line="Three Champions Leagues in a row with Real Madrid." />
+                  <div className="space-y-14">
+                    <IconKey />
+                    {UCL_SEASONS.map((s) => (
+                      <SeasonBlock key={s.id} season={s} />
                     ))}
                   </div>
-                  {f.extra && <p className="mt-1 text-xs text-foreground/50">{f.extra}</p>}
-                  <p className="mt-4 text-sm leading-relaxed text-foreground/70">{f.hook}</p>
-                  <p className="mt-4 flex items-center gap-2 text-xs text-foreground/50">
-                    Ronaldo <GoalsAssists goals={f.ronaldoGoals} assists={f.ronaldoAssists} />
-                  </p>
-                  {f.note && <p className="mt-3 text-xs leading-relaxed text-foreground/50">{f.note}</p>}
-                </div>
-              </li>
+                </>
+              ),
+              euro: (
+                <>
+                  <PanelHead title="The Euros" line="Champions in 2016. Top scorer in 2020." />
+                  <div className="space-y-14">
+                    <IconKey />
+                    {EURO_TOURNAMENTS.map((s) => (
+                      <SeasonBlock key={s.id} season={s} />
+                    ))}
+                  </div>
+                </>
+              ),
+            }}
+          />
+          <p className="mt-20 text-xs leading-relaxed text-foreground/35">
+            Match events from StatsBomb open data. Games without event data are checked against{" "}
+            {SOURCES.map((src, i) => (
+              <span key={src.href}>
+                {i > 0 && (i === SOURCES.length - 1 ? " and " : ", ")}
+                <a href={src.href} className="underline hover:text-foreground/70" target="_blank" rel="noreferrer">
+                  {src.label}
+                </a>
+              </span>
             ))}
-          </ul>
-          ),
-          ucl: (
-            <div className="space-y-10">
-              <p className="max-w-2xl leading-relaxed text-foreground/70">
-                Three Champions Leagues in a row with Real Madrid, from 2015/16 to 2017/18, and Ronaldo the top scorer in
-                all three. The knockout nights are the story. The three finals have full event data, so they get shot
-                maps, our xG, his rating and anime replays; the other games are fact cards.
-              </p>
-              <IconKey />
-              {UCL_SEASONS.map((s) => (
-                <SeasonBlock key={s.id} season={s} />
-              ))}
-            </div>
-          ),
-          euro: (
-            <div className="space-y-10">
-              <p className="max-w-2xl leading-relaxed text-foreground/70">
-                Euro 2016, which Portugal won, and Euro 2020, where Ronaldo was top scorer. All four of Portugal&apos;s
-                Euro 2020 games have full event data. Euro 2016 isn&apos;t in the free data, so those are fact cards.
-              </p>
-              <IconKey />
-              {EURO_TOURNAMENTS.map((s) => (
-                <SeasonBlock key={s.id} season={s} />
-              ))}
-            </div>
-          ),
-        }}
-      />
-      <p className="mt-16 text-xs leading-relaxed text-foreground/40">
-        Fact cards checked against{" "}
-        {SOURCES.map((src, i) => (
-          <span key={src.href}>
-            {i > 0 && (i === SOURCES.length - 1 ? " and " : ", ")}
-            <a href={src.href} className="underline hover:text-foreground/70" target="_blank" rel="noreferrer">
-              {src.label}
-            </a>
-          </span>
-        ))}
-        .
-      </p>
-    </main>
+            .
+          </p>
+        </div>
+      </main>
+    </ViewTransition>
   );
 }
