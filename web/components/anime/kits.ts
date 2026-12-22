@@ -21,12 +21,14 @@ const KITS: Record<string, Kit> = {
   Belgium: { shirt: "#b91c1c", shorts: "#111111", socks: "#b91c1c", trim: "#facc15", number: "#facc15", boot: "#facc15", glove: "#f5f5f4" },
   // Morocco wore their white away kit in Moscow
   Morocco: { shirt: "#f5f5f5", shorts: "#f5f5f5", socks: "#f5f5f5", trim: "#c1272d", number: "#c1272d", boot: "#f97316", glove: "#f5f5f4" },
+  // Rome 2009: red shirts, white shorts, black socks
+  "Manchester United": { shirt: "#da291c", shorts: "#f5f5f5", socks: "#111111", trim: "#111111", number: "#f5f5f5", boot: "#111111", glove: "#f5f5f4" },
   Portugal: { shirt: "#c8102e", shorts: "#1f6f3f", socks: "#c8102e", trim: "#facc15", number: "#facc15", boot: "#22d3ee", glove: "#f5f5f4" },
 };
 
 const KEEPER: Record<string, string> = {
   Liverpool: "#16a34a", "Atlético Madrid": "#16a34a", Germany: "#16a34a", France: "#111827", Belgium: "#f97316",
-  Portugal: "#facc15", Spain: "#16a34a", Juventus: "#111827", "Real Madrid": "#7c3aed", Barcelona: "#f97316", Hungary: "#1f2937", Morocco: "#16a34a",
+  Portugal: "#facc15", Spain: "#16a34a", Juventus: "#111827", "Real Madrid": "#7c3aed", Barcelona: "#f97316", Hungary: "#1f2937", Morocco: "#16a34a", "Manchester United": "#4b5563",
 };
 
 const fallback = (team: string): Kit => {

@@ -8,7 +8,7 @@ import { teamColour } from "@/lib/teams";
 
 const CRESTS = new Set([
   "Atlético Madrid", "Barcelona", "Bayern Munich", "Borussia Dortmund", "Juventus", "Legia Warsaw",
-  "Liverpool", "Malmö", "Manchester City", "Napoli", "Paris Saint-Germain", "Real Madrid", "Roma",
+  "Liverpool", "Malmö", "Manchester City", "Manchester United", "Napoli", "Paris Saint-Germain", "Real Madrid", "Roma",
   "Shakhtar Donetsk", "Sporting CP", "Tottenham Hotspur", "Wolfsburg",
 ]);
 

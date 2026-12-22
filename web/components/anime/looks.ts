@@ -127,6 +127,17 @@ export const LOOKS: Record<string, Look> = {
   "Younès Belhanda": L("tan", "short", BLACK, "full"),
   "Khalid Boutaïb": L("brown", "buzz", BLACK, "full"),
   "Achraf Hakimi Mouh": L("tan", "short", BLACK),
+  // Clásico, October 2012
+  "Xabier Alonso Olano": L("light", "short", BROWN, "full"),
+  "Francesc Fàbregas i Soler": L("light", "short", DARK, "stubble"),
+  "Xavier Hernández Creus": L("light", "short", DARK, "stubble"),
+  "Pedro Eliezer Rodríguez Ledesma": L("olive", "short", DARK, "stubble"),
+  // UCL final 2009
+  "Samuel Eto'o Fils": L("deep", "crop", BLACK),
+  "Edwin van der Sar": L("fair", "buzz", BLOND),
+  "Carles Puyol i Saforcada": L("light", "long", BROWN),
+  // UCL final 2014
+  "Álvaro Borja Morata Martín": L("light", "short", BROWN),
 };
 
 const CROWD_HAIR: Hair[] = ["short", "crop", "buzz", "messy", "slick", "short"];

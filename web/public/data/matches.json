@@ -44,23 +44,23 @@
    "Real Madrid": 2
   },
   "ronaldo_goals": 1,
-  "ronaldo_rating": 7.2,
+  "ronaldo_rating": 7.3,
   "penalties": null
  },
  {
-  "slug": "portugal-morocco-2018",
-  "title": "Portugal 1–0 Morocco",
-  "competition": "FIFA World Cup 2018 · Group B",
+  "slug": "clasico-2012-draw",
+  "title": "Barcelona 2–2 Real Madrid",
+  "competition": "La Liga 2012/13",
   "group": "popular",
-  "date": "2018-06-20",
-  "home": "Portugal",
-  "away": "Morocco",
+  "date": "2012-10-07",
+  "home": "Barcelona",
+  "away": "Real Madrid",
   "score": {
-   "Portugal": 1,
-   "Morocco": 0
+   "Barcelona": 2,
+   "Real Madrid": 2
   },
-  "ronaldo_goals": 1,
-  "ronaldo_rating": 8.1,
+  "ronaldo_goals": 2,
+  "ronaldo_rating": 8.2,
   "penalties": null
  },
  {
@@ -76,7 +76,7 @@
    "Portugal": 3
   },
   "ronaldo_goals": 2,
-  "ronaldo_rating": 8.9,
+  "ronaldo_rating": 8.8,
   "penalties": null
  },
  {
@@ -160,6 +160,38 @@
   },
   "ronaldo_goals": 0,
   "ronaldo_rating": 6.2,
+  "penalties": null
+ },
+ {
+  "slug": "ucl-final-2009",
+  "title": "Barcelona 2–0 Manchester United",
+  "competition": "UEFA Champions League 2008/09 · Final",
+  "group": "finals",
+  "date": "2009-05-27",
+  "home": "Barcelona",
+  "away": "Manchester United",
+  "score": {
+   "Barcelona": 2,
+   "Manchester United": 0
+  },
+  "ronaldo_goals": 0,
+  "ronaldo_rating": 5.7,
+  "penalties": null
+ },
+ {
+  "slug": "ucl-final-2014",
+  "title": "Real Madrid 4–1 Atlético Madrid",
+  "competition": "UEFA Champions League 2013/14 · Final",
+  "group": "finals",
+  "date": "2014-05-24",
+  "home": "Real Madrid",
+  "away": "Atlético Madrid",
+  "score": {
+   "Real Madrid": 4,
+   "Atlético Madrid": 1
+  },
+  "ronaldo_goals": 1,
+  "ronaldo_rating": 8.7,
   "penalties": null
  }
 ]
