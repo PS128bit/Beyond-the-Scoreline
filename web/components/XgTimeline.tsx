@@ -2,7 +2,7 @@
 
 import * as d3 from "d3";
 import type { MatchData } from "@/lib/types";
-import { teamColour } from "@/lib/teams";
+import { teamInk } from "@/lib/teams";
 import { nameLookup } from "@/lib/format";
 
 const W = 480, H = 360, M = { top: 20, right: 16, bottom: 34, left: 36 };
@@ -54,7 +54,7 @@ export default function XgTimeline({ data, upTo }: { data: MatchData; upTo: numb
 
       <g clipPath={`url(#${id})`}>
         {Object.entries(timeline.series).map(([team, pts]) => (
-          <path key={team} d={line(pts) ?? ""} fill="none" stroke={teamColour(team)} strokeWidth={3} />
+          <path key={team} d={line(pts) ?? ""} fill="none" style={{ stroke: teamInk(team) }} strokeWidth={3} />
         ))}
         {timeline.goals.map((g, i) => {
           const gx = x(g.minute), gy = y(xgAt(g.team, g.minute));
@@ -62,9 +62,9 @@ export default function XgTimeline({ data, upTo }: { data: MatchData; upTo: numb
           return (
             <g key={i}>
               {away ? (
-                <rect x={gx - 6} y={gy - 6} width={12} height={12} rx={2} fill={teamColour(g.team)} stroke="#0b0f0c" strokeWidth={2} />
+                <rect x={gx - 6} y={gy - 6} width={12} height={12} rx={2} style={{ fill: teamInk(g.team) }} stroke="#0b0f0c" strokeWidth={2} />
               ) : (
-                <circle cx={gx} cy={gy} r={6.5} fill={teamColour(g.team)} stroke="#0b0f0c" strokeWidth={2} />
+                <circle cx={gx} cy={gy} r={6.5} style={{ fill: teamInk(g.team) }} stroke="#0b0f0c" strokeWidth={2} />
               )}
               <text x={gx} y={i % 2 ? gy + 22 : gy - 12} textAnchor="middle" fontSize={11} fill="var(--foreground)" opacity={0.85}>
                 {name(g.player).split(" ").slice(-1)[0]}
@@ -74,7 +74,7 @@ export default function XgTimeline({ data, upTo }: { data: MatchData; upTo: numb
         })}
       </g>
       {Object.keys(timeline.series).map((team, i) => (
-        <text key={team} x={M.left + 6} y={M.top + 4 + i * 18} fontSize={13} fontWeight={700} fill={teamColour(team)}>
+        <text key={team} x={M.left + 6} y={M.top + 4 + i * 18} fontSize={13} fontWeight={700} style={{ fill: teamInk(team) }}>
           {team} {xgAt(team, upTo).toFixed(2)} xG
         </text>
       ))}

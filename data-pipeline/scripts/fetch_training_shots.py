@@ -37,7 +37,7 @@ TRAINING_SEASONS = [
 # Every match the site tells a story about is held out, so the model never trains on them:
 # the four popular matches, the 2016 and 2018 Champions League finals, and Portugal's
 # other Euro 2020 games.
-STORY_MATCH_IDS = {7576, 7542, 18244, 69324, 3788752, 18243, 18245, 3788773, 3788764, 3794687}
+STORY_MATCH_IDS = {7576, 70300, 3750201, 18241, 18244, 69324, 3788752, 18243, 18245, 3788773, 3788764, 3794687}
 
 
 def get_json(path: str):

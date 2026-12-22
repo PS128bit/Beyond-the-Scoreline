@@ -39,8 +39,8 @@ MATCHES = [
      "title": "Juventus 1–4 Real Madrid", "competition": "UEFA Champions League 2016/17 · Final"},
     {"slug": "clasico-2012", "competition_id": 11, "season_id": 23, "match_id": 69324, "group": "popular",
      "title": "Barcelona 1–2 Real Madrid", "competition": "La Liga 2011/12"},
-    {"slug": "portugal-morocco-2018", "competition_id": 43, "season_id": 3, "match_id": 7542, "group": "popular",
-     "title": "Portugal 1–0 Morocco", "competition": "FIFA World Cup 2018 · Group B"},
+    {"slug": "clasico-2012-draw", "competition_id": 11, "season_id": 24, "match_id": 70300, "group": "popular",
+     "title": "Barcelona 2–2 Real Madrid", "competition": "La Liga 2012/13"},
     {"slug": "hungary-portugal-2021", "competition_id": 55, "season_id": 43, "match_id": 3788752, "group": "euro",
      "title": "Hungary 0–3 Portugal", "competition": "UEFA Euro 2020 · Group F"},
     {"slug": "ucl-final-2016", "competition_id": 16, "season_id": 27, "match_id": 18243, "group": "ucl",
@@ -53,6 +53,10 @@ MATCHES = [
      "title": "Portugal 2–2 France", "competition": "UEFA Euro 2020 · Group F"},
     {"slug": "belgium-portugal-2021", "competition_id": 55, "season_id": 43, "match_id": 3794687, "group": "euro",
      "title": "Belgium 1–0 Portugal", "competition": "UEFA Euro 2020 · Round of 16"},
+    {"slug": "ucl-final-2009", "competition_id": 16, "season_id": 41, "match_id": 3750201, "group": "finals",
+     "title": "Barcelona 2–0 Manchester United", "competition": "UEFA Champions League 2008/09 · Final"},
+    {"slug": "ucl-final-2014", "competition_id": 16, "season_id": 25, "match_id": 18241, "group": "finals",
+     "title": "Real Madrid 4–1 Atlético Madrid", "competition": "UEFA Champions League 2013/14 · Final"},
 ]
 
 
@@ -258,6 +262,11 @@ def export(meta: dict, model) -> dict:
     events = events[events.period <= 4]
     lineups_df = sb.lineups(match_id=meta["match_id"])
     lineups = {t: df.to_dict("records") for t, df in lineups_df.items()}
+    # StatsBomb escapes some apostrophes twice ("Eto''o"); show them once
+    events["player"] = events["player"].str.replace("''", "'", regex=False)
+    for players in lineups.values():
+        for p in players:
+            p["player_name"] = p["player_name"].replace("''", "'")
     home, away = m.home_team, m.away_team
     teams = [home, away]
 

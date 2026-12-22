@@ -64,7 +64,7 @@ export type Match = {
   stats: Record<string, TeamStats>;
   ronaldo: { team: string; shots: number; goals: number; xg: number; passes: number; rating: PlayerRating | null };
   /** which tab of the site the match sits in */
-  group: "popular" | "ucl" | "euro";
+  group: "popular" | "ucl" | "euro" | "finals";
   /** our rating's top five players in the match */
   ratings: PlayerRating[];
   /** penalty shoot-out kicks in order, empty when there wasn't one */
