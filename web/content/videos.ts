@@ -55,6 +55,18 @@ export const VIDEOS: Record<string, MatchVideo | undefined> = {
       { minute: 72, player: "Ronaldo", start: 155 },
     ],
   },
+  "clasico-2012-draw": {
+    videoId: "oCMaUf6DJAk",
+    channel: "CDNC22, a fan account (English commentary)",
+    embed: true,
+    official: { videoId: "-uQdAr2t6EQ", channel: "LALIGA EA SPORTS" },
+    goals: [
+      { minute: 22, player: "Ronaldo", start: 150 },
+      { minute: 30, player: "Messi", start: 293 },
+      { minute: 60, player: "Messi", start: 379 },
+      { minute: 65, player: "Ronaldo", start: 402 },
+    ],
+  },
   "hungary-portugal-2021": {
     videoId: "0Enx4DfvGYE",
     channel: "Seleções de Portugal, a fan account",
