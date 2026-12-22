@@ -88,7 +88,7 @@ export default function ThemeToggle({ variant = "floating", expanded = false }: 
 
   if (variant === "dock")
     return (
-      <button {...common} className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-foreground/70 active:scale-90">
+      <button {...common} className="grid h-12 w-12 shrink-0 place-items-center rounded-full text-foreground/60 outline-none transition active:scale-90 focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
         {theme && icon}
       </button>
     );

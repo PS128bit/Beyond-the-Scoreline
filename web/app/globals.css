@@ -171,3 +171,14 @@ body:has([data-home-nav]) > footer {
     padding-left: 5.75rem;
   }
 }
+
+/* Phones: on pages with the floating bar, the theme switch lives in the bar, and the footer
+   clears it. */
+@media (max-width: 767px) {
+  body:has([data-phone-nav]) [data-theme-float] {
+    display: none;
+  }
+  body:has([data-phone-nav]) > footer {
+    padding-bottom: 7rem;
+  }
+}

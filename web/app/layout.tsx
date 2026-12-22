@@ -3,6 +3,15 @@ import { Bangers, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Script from "next/script";
 import ThemeToggle from "@/components/ThemeToggle";
+import PhoneBar, { type Collection } from "@/components/PhoneBar";
+import { SLUGS, getMatch } from "@/lib/data";
+import { factGames } from "@/lib/ronaldo";
+
+/** Which collection each page belongs to, so the phone bar can light it up. */
+const GROUPS: Record<string, Collection> = Object.fromEntries([
+  ...SLUGS.map((s) => [`/match/${s}`, getMatch(s)!.match.group]),
+  ...factGames().map((g) => [`/ronaldo/${g.fixture.date}`, g.tab]),
+]);
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -38,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Script>
         <ThemeToggle />
         {children}
+        <PhoneBar groups={GROUPS} />
         <footer className="border-t border-foreground/10 px-5 py-8 text-center text-xs leading-relaxed text-foreground/50">
           Event data:{" "}
           <a className="underline hover:text-foreground" href="https://github.com/statsbomb/open-data">

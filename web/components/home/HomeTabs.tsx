@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { flushSync } from "react-dom";
 import { BallIcon, CupIcon, MedalIcon, TrophyIcon } from "./TabIcons";
 import ThemeToggle from "@/components/ThemeToggle";
+import { DOCK } from "@/components/PhoneBar";
 
 export type TabId = "popular" | "ucl" | "euro" | "finals";
 const TABS: { id: TabId; label: string; sub: string; Icon: typeof BallIcon }[] = [
@@ -28,7 +29,7 @@ const current = (): TabId => {
  * or a finger taps it, showing each name and a line of detail. Switching collections morphs:
  * the gold tile glides to the new icon while the content slides across. The light/dark switch
  * sits at the foot of the bar, apart from the collections.
- * On phones the same icons sit in a dock at the bottom of the screen.
+ * On phones the same icons sit in a floating pill above the bottom edge (see PhoneBar).
  * The open collection lives in the URL hash (/#ucl), so it can be linked to.
  */
 export default function HomeTabs({ panels }: { panels: Record<TabId, ReactNode> }) {
@@ -109,7 +110,7 @@ export default function HomeTabs({ panels }: { panels: Record<TabId, ReactNode> 
           }}
           className={
             dock
-              ? "group relative grid h-14 flex-1 place-items-center rounded-2xl focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+              ? DOCK.item
               : "group relative flex h-20 w-full items-center rounded-2xl text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]"
           }
         >
@@ -118,7 +119,7 @@ export default function HomeTabs({ panels }: { panels: Record<TabId, ReactNode> 
               aria-hidden
               className={
                 dock
-                  ? "absolute inset-1 rounded-xl bg-[var(--accent)]"
+                  ? DOCK.pill
                   : "absolute inset-y-1 left-1 w-[4.5rem] rounded-2xl bg-[var(--accent)] shadow-[0_0_36px_-6px_var(--accent)]"
               }
               style={{ viewTransitionName: dock ? "dock-active" : "rail-active" }}
@@ -127,13 +128,17 @@ export default function HomeTabs({ panels }: { panels: Record<TabId, ReactNode> 
           {!on && !dock && (
             <span aria-hidden className="absolute inset-y-1 left-1 w-[4.5rem] rounded-2xl bg-foreground/0 transition-colors group-hover:bg-foreground/[0.07]" />
           )}
-          <span
-            className={`relative grid h-full shrink-0 place-items-center transition-colors ${dock ? "" : "w-[5rem]"} ${
-              on ? "text-[var(--bg)]" : "text-foreground/55 group-hover:text-foreground"
-            }`}
-          >
-            <t.Icon className={`${dock ? "h-7 w-7" : "h-9 w-9"} transition-transform duration-300 group-hover:scale-110 group-active:scale-90`} />
-          </span>
+          {dock ? (
+            <t.Icon className={DOCK.icon(on)} />
+          ) : (
+            <span
+              className={`relative grid h-full w-[5rem] shrink-0 place-items-center transition-colors ${
+                on ? "text-[var(--bg)]" : "text-foreground/55 group-hover:text-foreground"
+              }`}
+            >
+              <t.Icon className="h-9 w-9 transition-transform duration-300 group-hover:scale-110 group-active:scale-90" />
+            </span>
+          )}
           {!dock && (
             <span
               aria-hidden
@@ -186,16 +191,12 @@ export default function HomeTabs({ panels }: { panels: Record<TabId, ReactNode> 
         </div>
       </nav>
 
-      {/* Phones: a dock at the bottom, with the theme switch at its end */}
-      <nav
-        data-home-nav
-        aria-label="Match collections"
-        className="fixed inset-x-3 bottom-3 z-40 flex items-center gap-1 rounded-3xl border border-foreground/10 bg-[var(--card)]/90 p-1 shadow-2xl backdrop-blur-xl md:hidden"
-      >
-        <div role="tablist" className="flex flex-1 gap-1" onKeyDown={onKeyDown}>
+      {/* Phones: a floating pill above the bottom edge, with the theme switch at its end */}
+      <nav data-home-nav aria-label="Match collections" className={DOCK.nav}>
+        <div role="tablist" className="flex gap-0.5" onKeyDown={onKeyDown}>
           {buttons(true)}
         </div>
-        <span className="mx-1 h-8 w-px bg-foreground/10" aria-hidden />
+        <span className={DOCK.divider} aria-hidden />
         <ThemeToggle variant="dock" />
       </nav>
 
