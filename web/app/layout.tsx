@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bangers, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import ThemeToggle from "@/components/ThemeToggle";
 import PhoneBar, { type Collection } from "@/components/PhoneBar";
 import { SLUGS, getMatch } from "@/lib/data";
@@ -48,6 +49,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeToggle />
         {children}
         <PhoneBar groups={GROUPS} />
+        {/* Vercel Web Analytics: anonymous page-view counts, no cookies */}
+        <Analytics />
         <footer className="border-t border-foreground/10 px-5 py-8 text-center text-xs leading-relaxed text-foreground/50">
           Event data:{" "}
           <a className="underline hover:text-foreground" href="https://github.com/statsbomb/open-data">
