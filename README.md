@@ -38,8 +38,8 @@ adds the position of every visible player at each action.
 
 ## Our xG model
 
-* Trained on 60,546 non-penalty shots from 2,459 men's matches in StatsBomb open data.
-  The four story matches are held out.
+* Trained on 60,335 non-penalty shots from 2,451 men's matches in StatsBomb open data.
+  The 12 matches with a full story are held out.
 * Features: distance and angle to goal, body part, technique, shot type, play pattern,
   assist type (cross, through ball, cut-back, high pass), first-time / one-on-one /
   under-pressure flags, and freeze-frame features (defenders in the shooting cone,
@@ -47,11 +47,11 @@ adds the position of every visible player at each action.
 * Split by match (80/20). XGBoost beat a spline logistic regression and was chosen.
 * Penalties = training-data conversion rate (74%).
 
-| On 12,136 held-out shots | Log loss | ROC AUC |
+| On 12,128 held-out shots | Log loss | ROC AUC |
 | --- | --- | --- |
-| Logistic regression | 0.265 | 0.806 |
-| **XGBoost (ours, used)** | **0.261** | **0.811** |
-| StatsBomb xG (benchmark only) | 0.261 | 0.811 |
+| Logistic regression | 0.255 | 0.811 |
+| **XGBoost (ours, used)** | **0.252** | **0.816** |
+| StatsBomb xG (benchmark only) | 0.255 | 0.811 |
 
 StatsBomb's own xG is used only for this comparison, never as a feature or on the site.
 
